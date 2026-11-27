@@ -16,13 +16,15 @@ data only. Credentials, tokens, private spreadsheets, production data, and local
   defaults.
 - Parameterized SQLAlchemy statements and database constraints.
 - Generated and local-sensitive artifacts excluded by `.gitignore`.
+- Upload byte and row limits, extension/content checks, and no raw-file retention.
+- Formula-like cell rejection and CSV report formula-injection protection.
+- SHA-256 content identity and parameterized durable import metadata.
 
 ## Planned controls
 
 - Restrictive CORS and production secret requirements.
 - Argon2id password hashing and expiring JWT access tokens.
 - Backend-enforced ADMIN, ANALYST, and VIEWER permissions.
-- Upload size, type, content, formula, and CSV-injection defenses.
 - Structured logs without credentials or sensitive payloads.
 - Audit records for security-sensitive and financial changes.
 

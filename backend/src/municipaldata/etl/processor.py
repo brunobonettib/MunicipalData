@@ -23,7 +23,7 @@ from municipaldata.etl.normalization import (
     parse_brazilian_money,
     parse_date,
 )
-from municipaldata.etl.readers import read_tabular_file
+from municipaldata.etl.readers import read_tabular_content, read_tabular_file
 
 
 class AgreementFileProcessor:
@@ -34,7 +34,23 @@ class AgreementFileProcessor:
 
     def process(self, path: Path) -> ProcessingResult:
         tabular_data = read_tabular_file(path, max_rows=self._max_rows)
-        frame = self._normalize_layout(tabular_data.frame)
+        return self._process_tabular_data(tabular_data.frame, tabular_data.source_file)
+
+    def process_content(self, content: bytes, file_name: str) -> ProcessingResult:
+        """Process upload bytes without persisting the untrusted raw file."""
+        tabular_data = read_tabular_content(
+            content,
+            file_name,
+            max_rows=self._max_rows,
+        )
+        return self._process_tabular_data(tabular_data.frame, tabular_data.source_file)
+
+    def _process_tabular_data(
+        self,
+        source_frame: DataFrame,
+        source_file: Path,
+    ) -> ProcessingResult:
+        frame = self._normalize_layout(source_frame)
         valid_records: list[NormalizedAgreement] = []
         issues: list[ProcessingIssue] = []
         duplicates: list[DuplicateRecord] = []
@@ -72,7 +88,7 @@ class AgreementFileProcessor:
             valid_records.append(record)
 
         return ProcessingResult(
-            source_file=path,
+            source_file=source_file,
             total_records=len(frame.index),
             valid_records=tuple(valid_records),
             issues=tuple(issues),

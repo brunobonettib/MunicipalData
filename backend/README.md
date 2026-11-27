@@ -86,6 +86,22 @@ Invoke-RestMethod `
 Municipality data is stored in PostgreSQL. Search is case- and accent-insensitive,
 and list requests support region, sort field, and sort direction filters.
 
+## File import API
+
+Submit synthetic/public agreement data as multipart CSV or XLSX:
+
+```powershell
+Invoke-RestMethod `
+    -Method Post `
+    -Uri "http://127.0.0.1:8000/api/v1/imports" `
+    -Form @{ file = Get-Item "../data/samples/agreements_demo.csv" }
+```
+
+History is available at `GET /api/v1/imports`; detail, normalized preview, and
+downloadable issue report use `/{import_id}`, `/{import_id}/preview`, and
+`/{import_id}/report`. Identical file content reuses the existing result. Raw
+uploaded files are never retained.
+
 The package also provides a non-reloading local command:
 
 ```powershell

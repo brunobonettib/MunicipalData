@@ -21,6 +21,8 @@ class Settings(BaseSettings):
         "municipaldata"
     )
     database_echo: bool = False
+    max_upload_size_bytes: int = 5 * 1024 * 1024
+    max_import_rows: int = 10_000
 
 
 @lru_cache

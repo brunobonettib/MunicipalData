@@ -43,3 +43,11 @@ Physical table: `municipalities`.
 Duplicate key: agreement number + municipality IBGE code + agency, normalized
 case-insensitively. The first valid occurrence is retained for preview; later
 occurrences are classified as duplicates.
+
+## File import
+
+`file_imports` stores source name, SHA-256 hash, byte size, processing status,
+record counters, and UTC timestamps. The hash is unique and makes repeated
+uploads idempotent. `import_rows` stores only normalized valid JSON payloads and
+their source row. `import_errors` stores safe row, field, code, and description
+diagnostics. Raw source files are not retained.

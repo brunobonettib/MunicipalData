@@ -110,6 +110,15 @@ are rejected and never executed. A processing result separates valid, invalid,
 and duplicate rows and can generate a UTF-8 CSV issue report protected against
 spreadsheet injection.
 
+### Transactional import boundary
+
+The upload API reads at most the configured byte limit plus one byte, accepts only
+CSV/XLSX, hashes content with SHA-256, and never stores the raw source file. A
+successful request stages normalized valid rows and all issues in the same
+request transaction. Identical content returns the existing immutable result.
+Malformed files are recorded as failed imports before the safe `422` response so
+operations retain a diagnostic trail.
+
 ### Consistent expected errors
 
 Application, validation, and framework HTTP errors use the same `code` and

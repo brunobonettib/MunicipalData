@@ -28,6 +28,11 @@ All notable project changes are recorded here. Dates use ISO 8601.
 - Brazilian monetary and multi-format date normalization.
 - Row validation, business-key deduplication, and safe issue report generation.
 - Reproducible synthetic CSV/XLSX agreement samples with intentional defects.
+- Transactional CSV/XLSX upload API with configurable byte and row limits.
+- Durable import history, normalized staging rows, and validation issue records.
+- SHA-256 upload idempotency plus import list, detail, preview, and CSV report APIs.
+- PostgreSQL integration coverage for upload success, audited failure, rollback,
+  idempotency, previews, and reports.
 
 ### Changed
 

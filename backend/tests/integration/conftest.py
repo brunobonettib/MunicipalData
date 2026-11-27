@@ -7,6 +7,7 @@ from sqlalchemy import delete, text
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
+from municipaldata.database.models.file_import import FileImportRecord
 from municipaldata.database.models.municipality import MunicipalityRecord
 from municipaldata.database.session import SessionLocal
 
@@ -28,6 +29,9 @@ def postgres_session() -> Iterator[Session]:
             MunicipalityRecord.ibge_code.in_(SYNTHETIC_IBGE_CODES)
         )
     )
+    session.execute(
+        delete(FileImportRecord).where(FileImportRecord.file_name.like("integration-%"))
+    )
     session.commit()
     try:
         yield session
@@ -36,6 +40,11 @@ def postgres_session() -> Iterator[Session]:
         session.execute(
             delete(MunicipalityRecord).where(
                 MunicipalityRecord.ibge_code.in_(SYNTHETIC_IBGE_CODES)
+            )
+        )
+        session.execute(
+            delete(FileImportRecord).where(
+                FileImportRecord.file_name.like("integration-%")
             )
         )
         session.commit()

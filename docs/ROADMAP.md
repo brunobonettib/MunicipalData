@@ -42,8 +42,8 @@ Status legend: `[x]` complete, `[ ]` pending.
 
 ## Phase 5 — ETL pipeline
 
-- [ ] Implement controlled file uploads and import processing.
-- [ ] Add deduplication, idempotency, transactions, and error reports.
+- [x] Implement controlled file uploads and import processing.
+- [x] Add deduplication, idempotency, transactions, and error reports.
 
 ## Phase 6 — Financial domain
 

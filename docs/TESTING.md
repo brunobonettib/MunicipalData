@@ -16,8 +16,9 @@ PostgreSQL-specific behavior.
 
 Validated on 2026-11-27 with Python 3.13.18:
 
-- `uv run pytest`: 39 passed, including 3 PostgreSQL integration tests and CSV/XLSX
-  parity, precision, validation, formula, and reporting tests.
+- `uv run pytest`: 43 passed, including PostgreSQL integration tests and CSV/XLSX
+  parity, precision, validation, formula, upload idempotency, rollback, preview,
+  failure-audit, and reporting tests.
 - `uv run ruff check .`: passed.
 - `uv run ruff format --check .`: passed.
 - `uv build`: source distribution and wheel built successfully.

@@ -73,6 +73,15 @@ produce different classifications.
 **Status:** Accepted
 
 Phase 4 produces an immutable result with valid rows, invalid issues, and
-duplicates. No invalid row is silently coerced or persisted. Phase 5 will use an
+duplicates. No invalid row is silently coerced or persisted. Phase 5 uses an
 explicit all-or-nothing critical transaction while retaining row-level validation
 reports before persistence.
+
+## D-010 — Content-addressed imports without raw retention
+
+**Status:** Accepted
+
+Imports are identified by a unique SHA-256 content hash. Normalized valid rows,
+issues, counters, and source metadata are retained, while the untrusted raw file
+is not. This gives deterministic retries and operational traceability with a
+smaller sensitive-data and storage footprint.

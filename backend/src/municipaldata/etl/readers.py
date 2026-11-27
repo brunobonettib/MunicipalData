@@ -1,6 +1,7 @@
 """Safe CSV and XLSX extraction without formula execution."""
 
 from dataclasses import dataclass
+from io import BytesIO
 from pathlib import Path
 
 import pandas as pd
@@ -20,11 +21,24 @@ class TabularData:
 
 def read_tabular_file(path: Path, *, max_rows: int = 10_000) -> TabularData:
     """Extract one supported file with every identifier initially preserved."""
-    suffix = path.suffix.casefold()
+    return read_tabular_content(path.read_bytes(), path.name, max_rows=max_rows)
+
+
+def read_tabular_content(
+    content: bytes,
+    file_name: str,
+    *,
+    max_rows: int = 10_000,
+) -> TabularData:
+    """Extract supported in-memory content after upload size validation."""
+    source_file = Path(file_name)
+    suffix = source_file.suffix.casefold()
     try:
         if suffix == ".csv":
+            if b"\x00" in content:
+                raise TabularReadError("CSV content cannot contain null bytes.")
             frame = pd.read_csv(
-                path,
+                BytesIO(content),
                 dtype=object,
                 keep_default_na=False,
                 sep=None,
@@ -33,7 +47,9 @@ def read_tabular_file(path: Path, *, max_rows: int = 10_000) -> TabularData:
                 encoding="utf-8-sig",
             )
         elif suffix == ".xlsx":
-            frame = _read_xlsx(path, max_rows=max_rows)
+            if not content.startswith(b"PK"):
+                raise TabularReadError("XLSX content is not a valid ZIP package.")
+            frame = _read_xlsx(content, max_rows=max_rows)
         else:
             raise TabularReadError("Only CSV and XLSX files are supported.")
     except TabularReadError:
@@ -47,12 +63,12 @@ def read_tabular_file(path: Path, *, max_rows: int = 10_000) -> TabularData:
         raise TabularReadError(f"The file exceeds the {max_rows} row limit.")
     if frame.columns.empty:
         raise TabularReadError("The file does not contain a header row.")
-    return TabularData(frame=frame, source_file=path)
+    return TabularData(frame=frame, source_file=source_file)
 
 
-def _read_xlsx(path: Path, *, max_rows: int) -> DataFrame:
+def _read_xlsx(content: bytes, *, max_rows: int) -> DataFrame:
     workbook = load_workbook(
-        path,
+        BytesIO(content),
         read_only=True,
         data_only=False,
         keep_links=False,

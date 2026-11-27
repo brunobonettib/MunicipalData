@@ -4,17 +4,17 @@ Last updated: 2026-11-27
 
 ## Current phase
 
-Phase 5 — ETL pipeline: starting.
+Phase 6 — financial domain: starting.
 
 ## Last completed task
 
-Completed and validated safe CSV/XLSX extraction, locale-aware normalization,
-row validation, deduplication, reports, and deterministic synthetic samples.
+Completed and validated the transactional, idempotent CSV/XLSX upload pipeline,
+including durable history, staging rows, previews, failure audit, and reports.
 
 ## Next task
 
-Persist file imports, errors, hashes, previews, and valid agreements through a
-transactional, idempotent upload API with downloadable reports.
+Model agencies, agreements, transfers, and amendments, then expose consolidated
+queries, financial indicators, and reports.
 
 ## Implemented functionality
 
@@ -26,10 +26,14 @@ transactional, idempotent upload API with downloadable reports.
 - `/ready` dependency check and 295 official IBGE municipalities.
 - CSV/XLSX layout detection and classification without formula execution.
 - Deterministic synthetic samples and UTF-8 issue reports.
+- Upload limits and safe in-memory processing without retaining raw files.
+- SHA-256 idempotency, durable import history, staging rows, and issue records.
+- Import list/detail/preview/report endpoints and audited processing failures.
 
 ## Tests executed
 
-- Backend: 39 passed on Python 3.13.18, including PostgreSQL and ETL tests.
+- Backend: 43 passed on Python 3.13.18, including PostgreSQL, ETL, upload,
+  transaction rollback, idempotency, preview, and reporting tests.
 - Ruff lint and formatting: passed.
 - Python package build: passed.
 - Migration upgrade/downgrade/re-upgrade: passed on an isolated test database.
@@ -55,6 +59,6 @@ transactional, idempotent upload API with downloadable reports.
 
 ## Overall state
 
-Phases 1–4 are validated. Durable reference data and safe tabular classification
-work; persistence of imports, financial domain, security, frontend, and final
-delivery remain in progress.
+Phases 1–5 are validated. Durable reference data and the complete safe import
+workflow work; financial domain, security, frontend, and final delivery remain in
+progress.

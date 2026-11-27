@@ -5,10 +5,10 @@ public or synthetic municipal financial data. It is inspired by common public
 administration data challenges, but it is not an official Government of Santa
 Catarina system.
 
-The project currently contains the Phase 3 backend foundation: a Python 3.13
-FastAPI application backed by PostgreSQL, versioned migrations, official public
-municipality reference data, readiness checks, consistent contracts, and
-automated unit and integration tests.
+The project currently contains the validated Phase 5 backend: a Python 3.13
+FastAPI application backed by PostgreSQL, official municipality reference data,
+safe CSV/XLSX normalization, transactional content-addressed imports, consistent
+contracts, and automated unit and integration tests.
 
 ## Repository structure
 
