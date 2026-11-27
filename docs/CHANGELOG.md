@@ -24,6 +24,10 @@ All notable project changes are recorded here. Dates use ISO 8601.
 - `/ready` database dependency endpoint.
 - Idempotent importer for all 295 official IBGE SC municipality records.
 - PostgreSQL integration tests and migration lifecycle validation.
+- Pandas/OpenPyXL CSV and XLSX extraction with canonical layout detection.
+- Brazilian monetary and multi-format date normalization.
+- Row validation, business-key deduplication, and safe issue report generation.
+- Reproducible synthetic CSV/XLSX agreement samples with intentional defects.
 
 ### Changed
 

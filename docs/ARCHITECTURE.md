@@ -94,6 +94,22 @@ PostgreSQL's `unaccent` extension supports case- and accent-insensitive name
 search, so `Florianopolis` matches `Florianópolis`. The extension is introduced
 through its own migration.
 
+### Tabular data pipeline
+
+Phase 4 introduces a framework-independent processing pipeline:
+
+```text
+CSV/XLSX -> safe extraction -> canonical layout -> type normalization
+         -> row validation -> business-key deduplication -> processing result
+```
+
+All columns are initially read as objects so Pandas cannot silently convert IBGE
+codes or financial values. Brazilian money is parsed directly into `Decimal`.
+OpenPyXL loads formulas as inert text with `data_only=False`; formula-like values
+are rejected and never executed. A processing result separates valid, invalid,
+and duplicate rows and can generate a UTF-8 CSV issue report protected against
+spreadsheet injection.
+
 ### Consistent expected errors
 
 Application, validation, and framework HTTP errors use the same `code` and

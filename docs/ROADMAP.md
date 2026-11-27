@@ -33,10 +33,12 @@ Status legend: `[x]` complete, `[ ]` pending.
 
 ## Phase 4 — Data engineering
 
-- [ ] Add CSV and XLSX processing when import work begins.
-- [ ] Detect layouts and normalize columns, dates, text, and Brazilian money.
-- [ ] Classify valid, invalid, and duplicate records.
-- [ ] Generate reproducible synthetic CSV and XLSX samples and error reports.
+- [x] Add safe CSV and XLSX extraction with Pandas and OpenPyXL.
+- [x] Detect layouts and normalize columns, dates, text, and Brazilian money.
+- [x] Classify valid, invalid, and duplicate records.
+- [x] Reject formula-like content without evaluating spreadsheet formulas.
+- [x] Generate reproducible synthetic CSV and XLSX samples and safe error reports.
+- [x] Validate identical classification across CSV and XLSX.
 
 ## Phase 5 — ETL pipeline
 

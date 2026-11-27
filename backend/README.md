@@ -31,6 +31,16 @@ IBGE Localidades API and performs an idempotent PostgreSQL upsert. Names and
 immediate geographic regions are official public reference data; population is
 left null because that endpoint does not provide it.
 
+Generate the deterministic CSV/XLSX ETL samples when needed:
+
+```powershell
+uv run municipaldata-generate-samples
+```
+
+The generated files under `data/samples/` intentionally contain valid, invalid,
+duplicate, locale-specific, and formula-like records. They contain synthetic
+financial information only.
+
 ## Run locally
 
 ```powershell

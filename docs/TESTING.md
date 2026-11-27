@@ -16,13 +16,16 @@ PostgreSQL-specific behavior.
 
 Validated on 2026-11-27 with Python 3.13.18:
 
-- `uv run pytest`: 19 passed, including 3 PostgreSQL integration tests.
+- `uv run pytest`: 39 passed, including 3 PostgreSQL integration tests and CSV/XLSX
+  parity, precision, validation, formula, and reporting tests.
 - `uv run ruff check .`: passed.
 - `uv run ruff format --check .`: passed.
 - `uv build`: source distribution and wheel built successfully.
 - Alembic on isolated `municipaldata_test`: upgrade, downgrade, and re-upgrade
   passed.
 - Official import executed twice: final table count remained 295.
+- Synthetic CSV and XLSX: both classified 13 total, 3 valid, 9 invalid, and 1
+  duplicate record.
 
 ## Backend commands
 

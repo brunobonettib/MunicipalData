@@ -58,3 +58,21 @@ semantics, and types are PostgreSQL-specific. The local host port defaults to
 The public IBGE Localidades API is fetched by an explicit maintenance command,
 validated for 295 unique SC codes, and upserted transactionally. External network
 access is not required during ordinary API requests.
+
+## D-008 — Parse money before DataFrame inference
+
+**Status:** Accepted
+
+Tabular values are read as objects and monetary strings are converted directly to
+`Decimal`. They never pass through binary floating point. CSV/XLSX rows share one
+canonical normalization and validation pipeline so format differences cannot
+produce different classifications.
+
+## D-009 — Whole-row classification before persistence
+
+**Status:** Accepted
+
+Phase 4 produces an immutable result with valid rows, invalid issues, and
+duplicates. No invalid row is silently coerced or persisted. Phase 5 will use an
+explicit all-or-nothing critical transaction while retaining row-level validation
+reports before persistence.
