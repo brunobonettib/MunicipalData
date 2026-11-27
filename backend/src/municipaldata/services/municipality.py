@@ -1,0 +1,75 @@
+"""Municipality use cases and business rules."""
+
+from collections.abc import Mapping
+from dataclasses import replace
+from datetime import UTC, datetime
+from uuid import uuid4
+
+from municipaldata.core.exceptions import (
+    MunicipalityAlreadyExistsError,
+    MunicipalityNotFoundError,
+)
+from municipaldata.models.municipality import Municipality
+from municipaldata.repositories.municipality import InMemoryMunicipalityRepository
+
+_UPDATABLE_FIELDS = frozenset({"name", "region", "population"})
+
+
+class MunicipalityService:
+    """Coordinate municipality rules independently from the HTTP layer."""
+
+    def __init__(self, repository: InMemoryMunicipalityRepository) -> None:
+        self._repository = repository
+
+    def create(
+        self,
+        *,
+        ibge_code: str,
+        name: str,
+        region: str,
+        population: int | None,
+    ) -> Municipality:
+        now = datetime.now(UTC)
+        municipality = Municipality(
+            id=uuid4(),
+            ibge_code=ibge_code,
+            name=name,
+            region=region,
+            state="SC",
+            population=population,
+            created_at=now,
+            updated_at=now,
+        )
+        if not self._repository.add(municipality):
+            raise MunicipalityAlreadyExistsError(ibge_code)
+        return municipality
+
+    def list(self, *, offset: int, limit: int) -> tuple[list[Municipality], int]:
+        return self._repository.list(offset=offset, limit=limit)
+
+    def get_by_ibge_code(self, ibge_code: str) -> Municipality:
+        municipality = self._repository.get_by_ibge_code(ibge_code)
+        if municipality is None:
+            raise MunicipalityNotFoundError(ibge_code)
+        return municipality
+
+    def update(
+        self,
+        ibge_code: str,
+        *,
+        changes: Mapping[str, object],
+    ) -> Municipality:
+        unsupported_fields = changes.keys() - _UPDATABLE_FIELDS
+        if unsupported_fields:
+            fields = ", ".join(sorted(unsupported_fields))
+            raise ValueError(f"Unsupported municipality fields: {fields}.")
+
+        current = self.get_by_ibge_code(ibge_code)
+        updated = replace(current, **changes, updated_at=datetime.now(UTC))
+        if not self._repository.replace(updated):
+            raise MunicipalityNotFoundError(ibge_code)
+        return updated
+
+    def delete(self, ibge_code: str) -> None:
+        if not self._repository.delete(ibge_code):
+            raise MunicipalityNotFoundError(ibge_code)

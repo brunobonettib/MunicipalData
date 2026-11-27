@@ -1,0 +1,1 @@
+"""MunicipalData backend application."""
