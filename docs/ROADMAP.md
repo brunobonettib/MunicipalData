@@ -21,15 +21,22 @@ Status legend: `[x]` complete, `[ ]` pending.
 
 ## Phase 3 — Database
 
-- [ ] Add PostgreSQL with Docker Compose.
-- [ ] Configure SQLAlchemy 2.x sessions and models.
-- [ ] Configure Alembic migrations.
-- [ ] Persist municipalities with constraints and indexes.
+- [x] Add PostgreSQL 18 with Docker Compose and a persistent volume.
+- [x] Load settings from environment variables.
+- [x] Configure SQLAlchemy 2.x sessions and transaction boundaries.
+- [x] Configure versioned Alembic migrations.
+- [x] Persist municipalities with constraints and indexes.
+- [x] Add search, filters, sorting, and accent-insensitive matching.
+- [x] Add `/ready` database dependency verification.
+- [x] Import all 295 SC municipalities from the public IBGE API idempotently.
+- [x] Validate migrations and repositories against PostgreSQL.
 
 ## Phase 4 — Data engineering
 
 - [ ] Add CSV and XLSX processing when import work begins.
-- [ ] Normalize, clean, convert, and validate synthetic sample data.
+- [ ] Detect layouts and normalize columns, dates, text, and Brazilian money.
+- [ ] Classify valid, invalid, and duplicate records.
+- [ ] Generate reproducible synthetic CSV and XLSX samples and error reports.
 
 ## Phase 5 — ETL pipeline
 

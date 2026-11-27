@@ -1,7 +1,7 @@
 # Data dictionary
 
 The dictionary grows with versioned migrations. Names below are logical names;
-physical PostgreSQL definitions are added when their migrations are implemented.
+physical PostgreSQL definitions are created by Alembic migrations.
 
 ## Municipality
 
@@ -13,8 +13,14 @@ physical PostgreSQL definitions are added when their migrations are implemented.
 | `region` | Demonstration regional grouping | Required text |
 | `state` | Federative unit | `SC` in current scope |
 | `population` | Reference population | Optional, non-negative integer |
+| `data_source` | Record provenance | `ibge` or `manual` |
 | `created_at` | Creation instant | UTC |
 | `updated_at` | Last update instant | UTC |
 
-The current Phase 2 storage is in memory. PostgreSQL column types, constraints,
-and index names will be documented during Phase 3.
+Physical table: `municipalities`.
+
+- Primary key: `pk_municipalities` on UUID `id`.
+- Business key: `uq_municipalities_ibge_code`.
+- Checks: SC code format, `state = 'SC'`, non-negative population, allowed source.
+- Search indexes: municipality name and region.
+- Official source: `https://servicodados.ibge.gov.br/api/v1/localidades/estados/42/municipios`.

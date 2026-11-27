@@ -16,10 +16,13 @@ PostgreSQL-specific behavior.
 
 Validated on 2026-11-27 with Python 3.13.18:
 
-- `uv run pytest`: 12 passed.
+- `uv run pytest`: 19 passed, including 3 PostgreSQL integration tests.
 - `uv run ruff check .`: passed.
 - `uv run ruff format --check .`: passed.
 - `uv build`: source distribution and wheel built successfully.
+- Alembic on isolated `municipaldata_test`: upgrade, downgrade, and re-upgrade
+  passed.
+- Official import executed twice: final table count remained 295.
 
 ## Backend commands
 
@@ -27,6 +30,7 @@ Run from `backend/`:
 
 ```powershell
 uv run pytest
+uv run pytest -m integration
 uv run ruff check .
 uv run ruff format --check .
 uv build

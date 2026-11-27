@@ -1,6 +1,6 @@
 """Municipality HTTP routes."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Path, Query, Response, status
 
@@ -63,8 +63,19 @@ def list_municipalities(
     service: MunicipalityServiceDependency,
     offset: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    search: Annotated[str | None, Query(min_length=1, max_length=150)] = None,
+    region: Annotated[str | None, Query(min_length=1, max_length=100)] = None,
+    sort_by: Literal["name", "ibge_code", "population"] = "name",
+    sort_order: Literal["asc", "desc"] = "asc",
 ) -> MunicipalityListResponse:
-    municipalities, total = service.list(offset=offset, limit=limit)
+    municipalities, total = service.list(
+        offset=offset,
+        limit=limit,
+        search=search,
+        region=region,
+        sort_by=sort_by,
+        sort_order=sort_order,
+    )
     return MunicipalityListResponse(
         items=[
             MunicipalityResponse.model_validate(municipality)

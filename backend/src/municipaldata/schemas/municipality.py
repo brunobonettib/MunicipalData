@@ -72,6 +72,7 @@ class MunicipalityResponse(BaseModel):
     region: str
     state: Literal["SC"]
     population: int | None
+    data_source: Literal["manual", "ibge"]
     created_at: datetime
     updated_at: datetime
 

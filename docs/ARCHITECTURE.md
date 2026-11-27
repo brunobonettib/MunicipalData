@@ -2,7 +2,7 @@
 
 ## Current state
 
-MunicipalData is a modular monolith. In Phase 2, the FastAPI backend uses focused
+MunicipalData is a modular monolith. In Phase 3, the FastAPI backend uses focused
 modules inside the `src` layout:
 
 ```text
@@ -10,12 +10,14 @@ backend/
 ├── src/municipaldata/
 │   ├── api/             # Routers and dependency providers
 │   ├── core/            # Application exceptions and HTTP translation
+│   ├── database/        # SQLAlchemy engine, models, and session boundary
 │   ├── models/          # Framework-independent domain records
-│   ├── repositories/    # Current in-memory data access
+│   ├── repositories/    # Persistence contracts and SQLAlchemy adapters
 │   ├── schemas/         # Pydantic HTTP contracts
 │   ├── services/        # Municipality use cases and rules
 │   └── main.py          # Application factory and process entry point
-├── tests/               # Endpoint tests with isolated dependencies
+├── alembic/             # Versioned PostgreSQL schema migrations
+├── tests/               # Unit, endpoint, and PostgreSQL integration tests
 └── pyproject.toml       # Package, test, and quality configuration
 ```
 
@@ -23,13 +25,15 @@ backend/
 registers exception handlers. Municipality requests then follow this direction:
 
 ```text
-HTTP request -> router -> injected service -> in-memory repository
+HTTP request -> router -> injected service -> repository -> SQLAlchemy -> PostgreSQL
                    |              |
              Pydantic schema   domain model
 ```
 
-The repository is a process-lifetime adapter, not durable persistence. It will be
-replaced by PostgreSQL infrastructure only after Phase 3 is approved.
+Each request receives a SQLAlchemy session. The dependency commits successful
+requests and rolls back exceptions, which makes the request a transaction
+boundary. Unit tests inject a test-only repository double; integration tests use
+the real PostgreSQL adapter.
 
 ## Initial decisions
 
@@ -69,6 +73,27 @@ FastAPI's `Depends` injects a municipality service from an explicit provider.
 Tests override that provider with an isolated repository. No external dependency
 injection framework is justified.
 
+### PostgreSQL as the authoritative store
+
+PostgreSQL is the only durable database. The application does not silently fall
+back to memory or SQLite. UUID primary keys, unique IBGE codes, format checks,
+non-negative populations, source provenance, and state constraints are enforced
+by migrations as well as request validation.
+
+### Official municipality reference import
+
+`municipaldata-import-ibge` downloads the public IBGE Localidades endpoint for
+state code 42, validates the expected 295 unique municipality codes, and performs
+one PostgreSQL upsert transaction. It stores the immediate geographic region and
+marks records with `data_source=ibge`. Population remains null because the source
+does not provide it.
+
+### Portuguese text search
+
+PostgreSQL's `unaccent` extension supports case- and accent-insensitive name
+search, so `Florianopolis` matches `Florianópolis`. The extension is introduced
+through its own migration.
+
 ### Consistent expected errors
 
 Application, validation, and framework HTTP errors use the same `code` and
@@ -84,9 +109,9 @@ or persistence phase.
 
 ### Dependency policy
 
-Only dependencies needed by the active phase are installed. PostgreSQL,
-SQLAlchemy, Alembic, Pandas, authentication, and frontend dependencies remain out
-of scope through Phase 2.
+Only dependencies needed by the active phase are installed. Pandas, spreadsheet
+processing, authentication, and frontend dependencies remain out of scope through
+Phase 3.
 
 ## Security boundary
 

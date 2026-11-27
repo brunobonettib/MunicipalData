@@ -4,34 +4,41 @@ Last updated: 2026-11-27
 
 ## Current phase
 
-Phase 3 — Database: starting.
+Phase 4 — Data engineering: starting.
 
 ## Last completed task
 
-Recovered repository context and validated the Phase 1–2 baseline.
+Completed and validated PostgreSQL persistence, migrations, readiness, and the
+official municipality import.
 
 ## Next task
 
-Configure PostgreSQL, SQLAlchemy, Alembic, durable municipality persistence, and
-the `/ready` dependency check.
+Implement safe CSV/XLSX extraction, normalization, validation, deduplication,
+synthetic samples, and deterministic processing reports.
 
 ## Implemented functionality
 
 - FastAPI application factory and `/health`.
 - Versioned municipality CRUD with Pydantic validation.
 - Pagination, deterministic ordering, consistent errors, and dependency injection.
-- Isolated in-memory repository for the Phase 2 contract baseline.
+- PostgreSQL persistence with SQLAlchemy, transactions, constraints, and indexes.
+- Alembic upgrade/downgrade lifecycle and `unaccent` search.
+- `/ready` dependency check and 295 official IBGE municipalities.
 
 ## Tests executed
 
-- Backend: 12 passed on Python 3.13.18.
+- Backend: 19 passed on Python 3.13.18, including 3 PostgreSQL tests.
 - Ruff lint and formatting: passed.
 - Python package build: passed.
+- Migration upgrade/downgrade/re-upgrade: passed on an isolated test database.
+- Official import repeated without duplicate rows: final count 295.
 
 ## Problems found
 
-- Docker CLI and Compose are installed, but the Docker Desktop Linux engine was
-  not running during baseline recovery.
+- PostgreSQL 18 changed the recommended volume mount from
+  `/var/lib/postgresql/data` to `/var/lib/postgresql`; Compose was corrected.
+- Host port 5432 was occupied by another PostgreSQL instance; MunicipalData now
+  defaults to 55432 without modifying the existing service.
 
 ## Pending decisions
 
@@ -39,9 +46,9 @@ the `/ready` dependency check.
 
 ## External blockers
 
-- PostgreSQL container validation requires the local Docker engine to start.
+- None for the current phase.
 
 ## Overall state
 
-Fases 1 and 2 are validated. The application is not yet production-ready because
-storage is volatile and later roadmap capabilities are not implemented.
+Phases 1–3 are validated. Durable reference data works; ETL, financial domain,
+security, frontend, and final delivery remain in progress.

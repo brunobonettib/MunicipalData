@@ -18,6 +18,12 @@ All notable project changes are recorded here. Dates use ISO 8601.
 - Application, validation, and framework HTTP exception handlers.
 - Endpoint tests for municipality success, conflict, not-found, validation, and
   deletion behavior.
+- PostgreSQL 18 Docker Compose service with persistent storage and health check.
+- SQLAlchemy session management, durable municipality repository, and constraints.
+- Two Alembic migrations for municipalities and accent-insensitive search.
+- `/ready` database dependency endpoint.
+- Idempotent importer for all 295 official IBGE SC municipality records.
+- PostgreSQL integration tests and migration lifecycle validation.
 
 ### Changed
 
@@ -25,3 +31,5 @@ All notable project changes are recorded here. Dates use ISO 8601.
 - Expanded ignore rules for generated, local, and sensitive files.
 - Moved the health endpoint into an `APIRouter` module.
 - Introduced an application factory in the FastAPI entry point.
+- Replaced runtime in-memory storage with request-scoped PostgreSQL persistence.
+- Added municipality search, region filter, and configurable sorting.

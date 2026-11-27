@@ -10,7 +10,11 @@ from municipaldata.core.exceptions import (
     MunicipalityNotFoundError,
 )
 from municipaldata.models.municipality import Municipality
-from municipaldata.repositories.municipality import InMemoryMunicipalityRepository
+from municipaldata.repositories.municipality import (
+    MunicipalityRepository,
+    MunicipalitySortField,
+    SortOrder,
+)
 
 _UPDATABLE_FIELDS = frozenset({"name", "region", "population"})
 
@@ -18,7 +22,7 @@ _UPDATABLE_FIELDS = frozenset({"name", "region", "population"})
 class MunicipalityService:
     """Coordinate municipality rules independently from the HTTP layer."""
 
-    def __init__(self, repository: InMemoryMunicipalityRepository) -> None:
+    def __init__(self, repository: MunicipalityRepository) -> None:
         self._repository = repository
 
     def create(
@@ -28,6 +32,7 @@ class MunicipalityService:
         name: str,
         region: str,
         population: int | None,
+        data_source: str = "manual",
     ) -> Municipality:
         now = datetime.now(UTC)
         municipality = Municipality(
@@ -37,6 +42,7 @@ class MunicipalityService:
             region=region,
             state="SC",
             population=population,
+            data_source=data_source,
             created_at=now,
             updated_at=now,
         )
@@ -44,8 +50,24 @@ class MunicipalityService:
             raise MunicipalityAlreadyExistsError(ibge_code)
         return municipality
 
-    def list(self, *, offset: int, limit: int) -> tuple[list[Municipality], int]:
-        return self._repository.list(offset=offset, limit=limit)
+    def list(
+        self,
+        *,
+        offset: int,
+        limit: int,
+        search: str | None = None,
+        region: str | None = None,
+        sort_by: MunicipalitySortField = "name",
+        sort_order: SortOrder = "asc",
+    ) -> tuple[list[Municipality], int]:
+        return self._repository.list(
+            offset=offset,
+            limit=limit,
+            search=search,
+            region=region,
+            sort_by=sort_by,
+            sort_order=sort_order,
+        )
 
     def get_by_ibge_code(self, ibge_code: str) -> Municipality:
         municipality = self._repository.get_by_ibge_code(ibge_code)
@@ -66,7 +88,7 @@ class MunicipalityService:
 
         current = self.get_by_ibge_code(ibge_code)
         updated = replace(current, **changes, updated_at=datetime.now(UTC))
-        if not self._repository.replace(updated):
+        if not self._repository.replace(updated, changes):
             raise MunicipalityNotFoundError(ibge_code)
         return updated
 

@@ -1,12 +1,17 @@
 """FastAPI dependency providers."""
 
-from municipaldata.repositories.municipality import InMemoryMunicipalityRepository
+from typing import Annotated
+
+from fastapi import Depends
+from sqlalchemy.orm import Session
+
+from municipaldata.database.session import get_session
+from municipaldata.repositories.municipality import SqlAlchemyMunicipalityRepository
 from municipaldata.services.municipality import MunicipalityService
 
-_municipality_repository = InMemoryMunicipalityRepository()
-_municipality_service = MunicipalityService(_municipality_repository)
+DatabaseSession = Annotated[Session, Depends(get_session)]
 
 
-def get_municipality_service() -> MunicipalityService:
-    """Return the current municipality application service."""
-    return _municipality_service
+def get_municipality_service(session: DatabaseSession) -> MunicipalityService:
+    """Build a request-scoped municipality service."""
+    return MunicipalityService(SqlAlchemyMunicipalityRepository(session))

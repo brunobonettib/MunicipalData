@@ -41,3 +41,20 @@ PostgreSQL. Audit and persistence timestamps are timezone-aware UTC values.
 Official public municipality reference data may coexist with clearly labelled
 synthetic financial data. Synthetic records must never be presented as actual
 government transactions.
+
+## D-006 — PostgreSQL-only durable persistence
+
+**Status:** Accepted
+
+PostgreSQL is used in development, integration tests, and deployment. SQLite is
+not used as a behavioral substitute because constraints, `unaccent`, transaction
+semantics, and types are PostgreSQL-specific. The local host port defaults to
+`55432` to avoid collisions with an existing PostgreSQL installation.
+
+## D-007 — Official municipality upsert
+
+**Status:** Accepted
+
+The public IBGE Localidades API is fetched by an explicit maintenance command,
+validated for 295 unique SC codes, and upserted transactionally. External network
+access is not required during ordinary API requests.

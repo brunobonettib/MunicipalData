@@ -33,3 +33,14 @@ class MunicipalityAlreadyExistsError(ApplicationError):
             message=f"Municipality with IBGE code '{ibge_code}' already exists.",
             status_code=status.HTTP_409_CONFLICT,
         )
+
+
+class DatabaseUnavailableError(ApplicationError):
+    """Raised when a required database dependency cannot be reached."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            code="database_unavailable",
+            message="The database dependency is unavailable.",
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        )

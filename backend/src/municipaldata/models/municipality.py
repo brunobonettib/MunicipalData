@@ -15,5 +15,6 @@ class Municipality:
     region: str
     state: str
     population: int | None
+    data_source: str
     created_at: datetime
     updated_at: datetime

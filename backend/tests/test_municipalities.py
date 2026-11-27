@@ -48,6 +48,7 @@ def test_create_municipality_normalizes_and_returns_resource(
     assert body["region"] == "Synthetic Region"
     assert body["state"] == "SC"
     assert body["population"] == 12_345
+    assert body["data_source"] == "manual"
     assert body["created_at"] == body["updated_at"]
 
 
@@ -71,6 +72,28 @@ def test_get_municipality_by_ibge_code(client: TestClient) -> None:
 
     assert response.status_code == status.HTTP_200_OK
     assert response.json() == created
+
+
+def test_list_municipalities_supports_search_region_and_sort(
+    client: TestClient,
+) -> None:
+    _create_municipality(client, ibge_code="4299998", name="Zulu Synthetic")
+    _create_municipality(client, ibge_code="4299999", name="Município Synthetic")
+
+    response = client.get(
+        BASE_URL,
+        params={
+            "search": "municipio",
+            "region": "Synthetic Region",
+            "sort_by": "ibge_code",
+            "sort_order": "desc",
+        },
+    )
+
+    assert response.status_code == status.HTTP_200_OK
+    assert [item["ibge_code"] for item in response.json()["items"]] == [
+        "4299999",
+    ]
 
 
 def test_duplicate_ibge_code_returns_conflict(client: TestClient) -> None:

@@ -12,11 +12,14 @@ data only. Credentials, tokens, private spreadsheets, production data, and local
 - Consistent errors that omit submitted input values.
 - Business identifiers validated before service execution.
 - No secrets embedded in application code.
+- Database settings loaded from environment variables, with documented local-only
+  defaults.
+- Parameterized SQLAlchemy statements and database constraints.
 - Generated and local-sensitive artifacts excluded by `.gitignore`.
 
 ## Planned controls
 
-- Environment-backed secrets and restrictive CORS.
+- Restrictive CORS and production secret requirements.
 - Argon2id password hashing and expiring JWT access tokens.
 - Backend-enforced ADMIN, ANALYST, and VIEWER permissions.
 - Upload size, type, content, formula, and CSV-injection defenses.

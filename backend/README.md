@@ -17,6 +17,20 @@ From the `backend` directory:
 uv sync --dev
 ```
 
+From the repository root, start PostgreSQL and then apply migrations:
+
+```powershell
+docker compose up -d db
+Set-Location backend
+uv run alembic upgrade head
+uv run municipaldata-import-ibge
+```
+
+The import command fetches the 295 Santa Catarina municipalities from the public
+IBGE Localidades API and performs an idempotent PostgreSQL upsert. Names and
+immediate geographic regions are official public reference data; population is
+left null because that endpoint does not provide it.
+
 ## Run locally
 
 ```powershell
@@ -26,6 +40,7 @@ uv run uvicorn municipaldata.main:app --reload
 The API will be available at `http://127.0.0.1:8000`. Useful endpoints:
 
 - Health check: `GET http://127.0.0.1:8000/health`
+- Dependency readiness: `GET http://127.0.0.1:8000/ready`
 - OpenAPI UI: `http://127.0.0.1:8000/docs`
 - OpenAPI document: `http://127.0.0.1:8000/openapi.json`
 
@@ -58,8 +73,8 @@ Invoke-RestMethod `
     -Body $body
 ```
 
-The Phase 2 repository is in memory: municipality data is lost whenever the API
-process stops. PostgreSQL persistence belongs to Phase 3.
+Municipality data is stored in PostgreSQL. Search is case- and accent-insensitive,
+and list requests support region, sort field, and sort direction filters.
 
 The package also provides a non-reloading local command:
 
@@ -71,6 +86,8 @@ uv run municipaldata
 
 ```powershell
 uv run pytest
+uv run pytest -m integration
 uv run ruff check .
 uv run ruff format --check .
+uv build
 ```
