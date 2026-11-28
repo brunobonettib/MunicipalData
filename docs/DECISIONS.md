@@ -104,3 +104,20 @@ Financial APIs update lifecycle status instead of exposing hard-delete endpoints
 This preserves traceability and avoids removing transfers or amendments through
 ordinary administrative actions. Test cleanup remains isolated to synthetic test
 business keys.
+
+## D-013 — Stateless access tokens with database-backed revocation
+
+**Status:** Accepted
+
+The API uses expiring HS256 access tokens and reloads the user on each request.
+`token_version` provides immediate account-wide revocation on logout, password
+rotation, or deactivation without storing tokens. The signing secret must be
+provided outside the repository in production.
+
+## D-014 — Backend RBAC with immutable role codes
+
+**Status:** Accepted
+
+ADMIN, ANALYST, and VIEWER are seeded by migration and enforced through FastAPI
+dependencies. Frontend visibility is only a usability aid and never the security
+boundary. Ordinary financial deletion is unavailable, preserving auditability.

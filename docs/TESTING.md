@@ -16,9 +16,11 @@ PostgreSQL-specific behavior.
 
 Validated on 2026-11-27 with Python 3.13.18:
 
-- `uv run pytest`: 46 passed, including PostgreSQL integration tests and CSV/XLSX
+- `uv run pytest`: 55 passed, including PostgreSQL integration tests and CSV/XLSX
   parity, precision, validation, formula, upload idempotency, rollback, preview,
   failure-audit, financial integrity, filters, history, and reporting tests.
+- Authentication coverage validates Argon2id, failed login audit, login/logout,
+  token revocation, role boundaries, weak passwords, CORS, and rate limiting.
 - `uv run ruff check .`: passed.
 - `uv run ruff format --check .`: passed.
 - `uv build`: source distribution and wheel built successfully.

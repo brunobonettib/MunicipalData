@@ -5,7 +5,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Query, Response, UploadFile, status
 
-from municipaldata.api.dependencies import get_file_import_service
+from municipaldata.api.dependencies import get_file_import_service, require_roles
 from municipaldata.core.config import get_settings
 from municipaldata.etl.reporting import build_issues_csv
 from municipaldata.schemas.error import ErrorResponse
@@ -19,7 +19,11 @@ from municipaldata.schemas.file_import import (
 )
 from municipaldata.services.file_import import FileImportService
 
-router = APIRouter(prefix="/imports", tags=["Imports"])
+router = APIRouter(
+    prefix="/imports",
+    tags=["Imports"],
+    dependencies=[Depends(require_roles("ADMIN", "ANALYST", "VIEWER"))],
+)
 
 FileImportServiceDependency = Annotated[
     FileImportService,
@@ -42,6 +46,7 @@ def _response(record: object, *, replay: bool = False) -> FileImportResponse:
         status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ErrorResponse},
     },
     summary="Process a CSV or XLSX agreement file",
+    dependencies=[Depends(require_roles("ADMIN", "ANALYST"))],
 )
 async def create_file_import(
     service: FileImportServiceDependency,
@@ -156,6 +161,7 @@ def download_import_report(
         status.HTTP_409_CONFLICT: {"model": ErrorResponse},
     },
     summary="Promote accepted rows into financial agreements",
+    dependencies=[Depends(require_roles("ADMIN", "ANALYST"))],
 )
 def promote_file_import(
     import_id: UUID,

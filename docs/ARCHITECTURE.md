@@ -132,6 +132,20 @@ Accepted staging rows are promoted explicitly and idempotently. Promotion create
 synthetic import agencies when necessary, resolves municipalities against the
 official catalogue, and links each new agreement to its source import.
 
+### Identity and authorization
+
+Users reference one persistent ADMIN, ANALYST, or VIEWER role. Passwords use
+Argon2id through `pwdlib`. Short-lived HS256 JWTs contain the user ID, issued and
+expiry instants, unique token ID, role hint, and token version. Every protected
+request reloads the active user and role from PostgreSQL; logout, password change,
+or deactivation increments the version and invalidates all older tokens.
+
+FastAPI dependencies enforce roles in the backend. VIEWER is read-only, ANALYST
+may manage financial and import records, and ADMIN also manages users and reads
+audit history. Successful mutations and login outcomes create audit records.
+Request middleware adds a request ID and emits JSON-structured metadata without
+request bodies, credentials, or tokens.
+
 ### Consistent expected errors
 
 Application, validation, and framework HTTP errors use the same `code` and

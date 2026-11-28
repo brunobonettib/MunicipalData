@@ -110,3 +110,30 @@ class ResourceConflictError(ApplicationError):
             message=message,
             status_code=status.HTTP_409_CONFLICT,
         )
+
+
+class AuthenticationError(ApplicationError):
+    def __init__(self, message: str = "Invalid or expired credentials.") -> None:
+        super().__init__(
+            code="authentication_failed",
+            message=message,
+            status_code=status.HTTP_401_UNAUTHORIZED,
+        )
+
+
+class AuthorizationError(ApplicationError):
+    def __init__(self) -> None:
+        super().__init__(
+            code="permission_denied",
+            message="Your access profile does not permit this operation.",
+            status_code=status.HTTP_403_FORBIDDEN,
+        )
+
+
+class RateLimitError(ApplicationError):
+    def __init__(self) -> None:
+        super().__init__(
+            code="rate_limit_exceeded",
+            message="Too many login attempts. Try again later.",
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+        )

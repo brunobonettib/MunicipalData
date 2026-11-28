@@ -1,20 +1,20 @@
 # Autonomous execution state
 
-Last updated: 2026-11-27
+Last updated: 2026-11-28
 
 ## Current phase
 
-Phase 7 — security and audit: starting.
+Phase 8 — frontend: starting.
 
 ## Last completed task
 
-Completed and validated the financial domain, consolidated indicators, ETL
-promotion, and deterministic synthetic demonstration seed.
+Completed and validated authentication, revocable JWT access, Argon2id password
+hashing, RBAC, audit events, restrictive CORS, structured logs, and login limits.
 
 ## Next task
 
-Implement users, access profiles, authentication, backend authorization, audit,
-structured logs, restrictive CORS, and security tests.
+Create the React/TypeScript interface, protected navigation, complete operational
+pages, accessible responsive design, and real API integration.
 
 ## Implemented functionality
 
@@ -32,13 +32,18 @@ structured logs, restrictive CORS, and security tests.
 - Agency, agreement, transfer, and amendment management with business keys.
 - Exact financial amounts, allocation limits, consolidated dashboard, and history.
 - Idempotent staging-to-domain promotion and a 65-record financial demo seed.
+- Persistent ADMIN, ANALYST, and VIEWER profiles and user administration.
+- Expiring/revocable JWTs, Argon2id hashes, authorization dependencies, and logout.
+- Audit trail, request IDs, structured HTTP logs, restricted CORS, and login limit.
 
 ## Tests executed
 
-- Backend: 46 passed on Python 3.13.18, including PostgreSQL, ETL, upload,
+- Backend: 55 passed on Python 3.13.18, including PostgreSQL, ETL, upload,
   transaction rollback, idempotency, preview, and reporting tests.
 - Financial API tests cover exact decimals, filters, history, duplicate keys,
   consolidated metrics, and over-allocation rejection.
+- Security tests cover weak passwords, Argon2id, login failure, token revocation,
+  role boundaries, CORS, rate limiting, and audit visibility.
 - Ruff lint and formatting: passed.
 - Python package build: passed.
 - Migration upgrade/downgrade/re-upgrade: passed on an isolated test database.
@@ -57,6 +62,8 @@ structured logs, restrictive CORS, and security tests.
   the demonstration seed correctly refused to create dangling data. After the
   official IBGE import, two seed executions remained at exactly 5 agencies,
   20 agreements, 40 transfers, and 5 amendments.
+- Login rate limiting is process-local in the demonstration deployment; a shared
+  store is required before horizontally scaling the API.
 
 ## Pending decisions
 
@@ -68,6 +75,6 @@ structured logs, restrictive CORS, and security tests.
 
 ## Overall state
 
-Phases 1–6 are validated. Reference data, safe imports, financial management,
-consolidated indicators, and deterministic demo data work; security, frontend,
-and final delivery remain in progress.
+Phases 1–7 are validated. The backend is persisted, financially consistent,
+authenticated, authorized, and audited; frontend and final delivery remain in
+progress.

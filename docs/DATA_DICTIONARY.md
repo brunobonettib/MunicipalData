@@ -66,3 +66,14 @@ the agreed amount plus value-amendment deltas. Paid totals include only `PAID`
 transfers; scheduled and cancelled values are never presented as paid. Synthetic
 records carry `synthetic=true` and descriptions identify their demonstration
 nature.
+
+## Security and audit
+
+`access_roles` contains the fixed ADMIN, ANALYST, and VIEWER profiles. `users`
+stores normalized lowercase e-mail, display name, Argon2id hash, active state,
+token version, role, and login/timestamp metadata. Plaintext passwords and tokens
+are never stored.
+
+`audit_events` records actor (nullable for failed login), action, resource,
+request ID, IP address, safe JSON details, and UTC creation time. Audit details
+must not contain passwords, bearer tokens, raw uploaded rows, or request bodies.

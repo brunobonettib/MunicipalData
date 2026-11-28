@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Path, Query, Response, status
 
-from municipaldata.api.dependencies import get_municipality_service
+from municipaldata.api.dependencies import get_municipality_service, require_roles
 from municipaldata.schemas.error import ErrorResponse
 from municipaldata.schemas.municipality import (
     MunicipalityCreate,
@@ -14,7 +14,11 @@ from municipaldata.schemas.municipality import (
 )
 from municipaldata.services.municipality import MunicipalityService
 
-router = APIRouter(prefix="/municipalities", tags=["Municipalities"])
+router = APIRouter(
+    prefix="/municipalities",
+    tags=["Municipalities"],
+    dependencies=[Depends(require_roles("ADMIN", "ANALYST", "VIEWER"))],
+)
 
 MunicipalityServiceDependency = Annotated[
     MunicipalityService,
@@ -39,6 +43,7 @@ IbgeCodePath = Annotated[
         status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ErrorResponse},
     },
     summary="Create a municipality",
+    dependencies=[Depends(require_roles("ADMIN", "ANALYST"))],
 )
 def create_municipality(
     payload: MunicipalityCreate,
@@ -114,6 +119,7 @@ def get_municipality(
         status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ErrorResponse},
     },
     summary="Update a municipality",
+    dependencies=[Depends(require_roles("ADMIN", "ANALYST"))],
 )
 def update_municipality(
     ibge_code: IbgeCodePath,
@@ -135,6 +141,7 @@ def update_municipality(
         status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ErrorResponse},
     },
     summary="Delete a municipality",
+    dependencies=[Depends(require_roles("ADMIN", "ANALYST"))],
 )
 def delete_municipality(
     ibge_code: IbgeCodePath,

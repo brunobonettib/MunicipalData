@@ -9,7 +9,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Response, status
 
-from municipaldata.api.dependencies import get_financial_service
+from municipaldata.api.dependencies import get_financial_service, require_roles
 from municipaldata.database.models.financial import (
     AgreementRecord,
     AmendmentRecord,
@@ -38,7 +38,10 @@ from municipaldata.schemas.financial import (
 )
 from municipaldata.services.financial import FinancialService
 
-router = APIRouter(tags=["Financial domain"])
+router = APIRouter(
+    tags=["Financial domain"],
+    dependencies=[Depends(require_roles("ADMIN", "ANALYST", "VIEWER"))],
+)
 FinancialServiceDependency = Annotated[FinancialService, Depends(get_financial_service)]
 ERRORS = {
     status.HTTP_404_NOT_FOUND: {"model": ErrorResponse},
@@ -114,6 +117,7 @@ def amendment_response(record: AmendmentRecord) -> AmendmentResponse:
     response_model=AgencyResponse,
     status_code=status.HTTP_201_CREATED,
     responses=ERRORS,
+    dependencies=[Depends(require_roles("ADMIN", "ANALYST"))],
 )
 def create_agency(
     payload: AgencyCreate, service: FinancialServiceDependency
@@ -145,7 +149,12 @@ def get_agency(agency_id: UUID, service: FinancialServiceDependency) -> AgencyRe
     return AgencyResponse.model_validate(service.get_agency(agency_id))
 
 
-@router.patch("/agencies/{agency_id}", response_model=AgencyResponse, responses=ERRORS)
+@router.patch(
+    "/agencies/{agency_id}",
+    response_model=AgencyResponse,
+    responses=ERRORS,
+    dependencies=[Depends(require_roles("ADMIN", "ANALYST"))],
+)
 def update_agency(
     agency_id: UUID, payload: AgencyUpdate, service: FinancialServiceDependency
 ) -> AgencyResponse:
@@ -160,6 +169,7 @@ def update_agency(
     response_model=AgreementResponse,
     status_code=status.HTTP_201_CREATED,
     responses=ERRORS,
+    dependencies=[Depends(require_roles("ADMIN", "ANALYST"))],
 )
 def create_agreement(
     payload: AgreementCreate, service: FinancialServiceDependency
@@ -217,6 +227,7 @@ def get_agreement(
     "/agreements/{agreement_id}",
     response_model=AgreementResponse,
     responses=ERRORS,
+    dependencies=[Depends(require_roles("ADMIN", "ANALYST"))],
 )
 def update_agreement(
     agreement_id: UUID,
@@ -276,6 +287,7 @@ def agreement_history(
     response_model=TransferResponse,
     status_code=status.HTTP_201_CREATED,
     responses=ERRORS,
+    dependencies=[Depends(require_roles("ADMIN", "ANALYST"))],
 )
 def create_transfer(
     payload: TransferCreate, service: FinancialServiceDependency
@@ -312,7 +324,10 @@ def list_transfers(
 
 
 @router.patch(
-    "/transfers/{transfer_id}", response_model=TransferResponse, responses=ERRORS
+    "/transfers/{transfer_id}",
+    response_model=TransferResponse,
+    responses=ERRORS,
+    dependencies=[Depends(require_roles("ADMIN", "ANALYST"))],
 )
 def update_transfer(
     transfer_id: UUID,
@@ -331,6 +346,7 @@ def update_transfer(
     response_model=AmendmentResponse,
     status_code=status.HTTP_201_CREATED,
     responses=ERRORS,
+    dependencies=[Depends(require_roles("ADMIN", "ANALYST"))],
 )
 def create_amendment(
     payload: AmendmentCreate, service: FinancialServiceDependency

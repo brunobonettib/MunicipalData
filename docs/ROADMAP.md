@@ -52,8 +52,8 @@ Status legend: `[x]` complete, `[ ]` pending.
 
 ## Phase 7 — Security and audit
 
-- [ ] Add authentication, RBAC, audit trails, and structured logging.
-- [ ] Add security-focused tests and data-protection review.
+- [x] Add authentication, RBAC, audit trails, and structured logging.
+- [x] Add security-focused tests and data-protection review.
 
 ## Phase 8 — Frontend
 

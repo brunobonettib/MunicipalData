@@ -40,6 +40,12 @@ All notable project changes are recorded here. Dates use ISO 8601.
 - Idempotent promotion of accepted import rows into agreements.
 - Deterministic, idempotent synthetic seed with 5 agencies, 20 agreements,
   40 transfers, and 5 amendments.
+- Persistent users and ADMIN, ANALYST, and VIEWER access roles.
+- Argon2id password hashing, expiring JWT authentication, server-side logout, and
+  backend RBAC enforcement across domain routes.
+- User administration and filtered audit-event APIs.
+- Structured request logs, request IDs, restrictive CORS, and login rate limiting.
+- Safe interactive command for local user creation and password rotation.
 
 ### Changed
 

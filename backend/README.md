@@ -119,6 +119,23 @@ Financial routes are available under `/api/v1/agencies`, `/agreements`,
 `GET /api/v1/financial/dashboard`; a UTF-8 summary is available at
 `GET /api/v1/financial/reports/summary.csv`.
 
+## Local users and authentication
+
+Create users after migrations without placing a password in shell history; the
+command prompts securely:
+
+```powershell
+uv run municipaldata-create-user `
+    --email admin.local@example.invalid `
+    --name "Administrador Local" `
+    --role ADMIN
+```
+
+Use `--rotate-password` to replace an existing local password and revoke earlier
+tokens. Login uses `POST /api/v1/auth/login`; send the returned token as
+`Authorization: Bearer <token>`. User and audit administration use
+`/api/v1/users` and `/api/v1/audit-events` and require ADMIN.
+
 The package also provides a non-reloading local command:
 
 ```powershell

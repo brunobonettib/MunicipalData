@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -23,6 +24,26 @@ class Settings(BaseSettings):
     database_echo: bool = False
     max_upload_size_bytes: int = 5 * 1024 * 1024
     max_import_rows: int = 10_000
+    jwt_secret: str = "local-development-secret-change-before-production"
+    jwt_algorithm: str = "HS256"
+    jwt_access_minutes: int = 60
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    login_max_attempts: int = 5
+    login_window_seconds: int = 60
+
+    @property
+    def allowed_origins(self) -> list[str]:
+        return [
+            origin.strip() for origin in self.cors_origins.split(",") if origin.strip()
+        ]
+
+    @model_validator(mode="after")
+    def reject_development_secret_in_production(self) -> "Settings":
+        if self.environment == "production" and self.jwt_secret.startswith(
+            "local-development"
+        ):
+            raise ValueError("MUNICIPALDATA_JWT_SECRET must be set in production.")
+        return self
 
 
 @lru_cache

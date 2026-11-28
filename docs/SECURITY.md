@@ -19,14 +19,18 @@ data only. Credentials, tokens, private spreadsheets, production data, and local
 - Upload byte and row limits, extension/content checks, and no raw-file retention.
 - Formula-like cell rejection and CSV report formula-injection protection.
 - SHA-256 content identity and parameterized durable import metadata.
+- Argon2id password hashes; plaintext passwords are never persisted or logged.
+- Expiring JWT access tokens with database-backed version revocation.
+- Backend-enforced ADMIN, ANALYST, and VIEWER permissions.
+- Restricted-origin CORS with an explicit method/header allowlist.
+- Process-local login attempt limiting for the single-instance demonstration.
+- Durable audit events and structured request logs without request bodies.
 
 ## Planned controls
 
-- Restrictive CORS and production secret requirements.
-- Argon2id password hashing and expiring JWT access tokens.
-- Backend-enforced ADMIN, ANALYST, and VIEWER permissions.
-- Structured logs without credentials or sensitive payloads.
-- Audit records for security-sensitive and financial changes.
+- Shared rate-limit storage before any horizontal deployment.
+- Central log collection and alerting in a future hosted environment.
 
-This portfolio project does not claim certified security or complete LGPD
-compliance.
+Production configuration rejects the repository's local JWT secret. Horizontal
+deployment would require a shared rate-limit store. The project makes no claim of
+certified security or complete LGPD compliance.
