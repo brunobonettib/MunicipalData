@@ -102,6 +102,23 @@ downloadable issue report use `/{import_id}`, `/{import_id}/preview`, and
 `/{import_id}/report`. Identical file content reuses the existing result. Raw
 uploaded files are never retained.
 
+Accepted rows can be promoted idempotently with
+`POST /api/v1/imports/{import_id}/promote`.
+
+## Financial API and demo data
+
+Run the deterministic seed after the IBGE reference import:
+
+```powershell
+uv run municipaldata-seed-demo
+```
+
+The command can be repeated safely and creates clearly labelled synthetic data.
+Financial routes are available under `/api/v1/agencies`, `/agreements`,
+`/transfers`, and `/amendments`. Consolidated indicators use
+`GET /api/v1/financial/dashboard`; a UTF-8 summary is available at
+`GET /api/v1/financial/reports/summary.csv`.
+
 The package also provides a non-reloading local command:
 
 ```powershell

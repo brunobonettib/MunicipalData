@@ -33,6 +33,13 @@ All notable project changes are recorded here. Dates use ISO 8601.
 - SHA-256 upload idempotency plus import list, detail, preview, and CSV report APIs.
 - PostgreSQL integration coverage for upload success, audited failure, rollback,
   idempotency, previews, and reports.
+- Financial domain tables and APIs for agencies, agreements, transfers, and
+  amendments with exact `NUMERIC(16,2)` amounts.
+- Agreement history, multidimensional filters, consolidated dashboard indicators,
+  and downloadable financial summary.
+- Idempotent promotion of accepted import rows into agreements.
+- Deterministic, idempotent synthetic seed with 5 agencies, 20 agreements,
+  40 transfers, and 5 amendments.
 
 ### Changed
 

@@ -4,17 +4,17 @@ Last updated: 2026-11-27
 
 ## Current phase
 
-Phase 6 — financial domain: starting.
+Phase 7 — security and audit: starting.
 
 ## Last completed task
 
-Completed and validated the transactional, idempotent CSV/XLSX upload pipeline,
-including durable history, staging rows, previews, failure audit, and reports.
+Completed and validated the financial domain, consolidated indicators, ETL
+promotion, and deterministic synthetic demonstration seed.
 
 ## Next task
 
-Model agencies, agreements, transfers, and amendments, then expose consolidated
-queries, financial indicators, and reports.
+Implement users, access profiles, authentication, backend authorization, audit,
+structured logs, restrictive CORS, and security tests.
 
 ## Implemented functionality
 
@@ -29,11 +29,16 @@ queries, financial indicators, and reports.
 - Upload limits and safe in-memory processing without retaining raw files.
 - SHA-256 idempotency, durable import history, staging rows, and issue records.
 - Import list/detail/preview/report endpoints and audited processing failures.
+- Agency, agreement, transfer, and amendment management with business keys.
+- Exact financial amounts, allocation limits, consolidated dashboard, and history.
+- Idempotent staging-to-domain promotion and a 65-record financial demo seed.
 
 ## Tests executed
 
-- Backend: 43 passed on Python 3.13.18, including PostgreSQL, ETL, upload,
+- Backend: 46 passed on Python 3.13.18, including PostgreSQL, ETL, upload,
   transaction rollback, idempotency, preview, and reporting tests.
+- Financial API tests cover exact decimals, filters, history, duplicate keys,
+  consolidated metrics, and over-allocation rejection.
 - Ruff lint and formatting: passed.
 - Python package build: passed.
 - Migration upgrade/downgrade/re-upgrade: passed on an isolated test database.
@@ -48,6 +53,10 @@ queries, financial indicators, and reports.
 - The spreadsheet artifact runtime and LibreOffice were unavailable. The XLSX was
   generated and structurally verified with OpenPyXL; Excel launched, but its modal
   file dialog could not be reliably targeted for visual inspection.
+- The isolated migration database initially lacked reference municipalities, so
+  the demonstration seed correctly refused to create dangling data. After the
+  official IBGE import, two seed executions remained at exactly 5 agencies,
+  20 agreements, 40 transfers, and 5 amendments.
 
 ## Pending decisions
 
@@ -59,6 +68,6 @@ queries, financial indicators, and reports.
 
 ## Overall state
 
-Phases 1–5 are validated. Durable reference data and the complete safe import
-workflow work; financial domain, security, frontend, and final delivery remain in
-progress.
+Phases 1–6 are validated. Reference data, safe imports, financial management,
+consolidated indicators, and deterministic demo data work; security, frontend,
+and final delivery remain in progress.

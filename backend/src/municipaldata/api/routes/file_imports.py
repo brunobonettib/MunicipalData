@@ -15,6 +15,7 @@ from municipaldata.schemas.file_import import (
     ImportIssueResponse,
     ImportPreviewResponse,
     ImportPreviewRow,
+    ImportPromotionResponse,
 )
 from municipaldata.services.file_import import FileImportService
 
@@ -144,4 +145,25 @@ def download_import_report(
         headers={
             "Content-Disposition": f'attachment; filename="import-{import_id}-issues.csv"'
         },
+    )
+
+
+@router.post(
+    "/{import_id}/promote",
+    response_model=ImportPromotionResponse,
+    responses={
+        status.HTTP_404_NOT_FOUND: {"model": ErrorResponse},
+        status.HTTP_409_CONFLICT: {"model": ErrorResponse},
+    },
+    summary="Promote accepted rows into financial agreements",
+)
+def promote_file_import(
+    import_id: UUID,
+    service: FileImportServiceDependency,
+) -> ImportPromotionResponse:
+    created, existing = service.promote(import_id)
+    return ImportPromotionResponse(
+        import_id=import_id,
+        created_agreements=created,
+        existing_agreements=existing,
     )

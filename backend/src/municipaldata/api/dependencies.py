@@ -9,6 +9,7 @@ from municipaldata.core.config import get_settings
 from municipaldata.database.session import get_session
 from municipaldata.repositories.municipality import SqlAlchemyMunicipalityRepository
 from municipaldata.services.file_import import FileImportService
+from municipaldata.services.financial import FinancialService
 from municipaldata.services.municipality import MunicipalityService
 
 DatabaseSession = Annotated[Session, Depends(get_session)]
@@ -27,3 +28,8 @@ def get_file_import_service(session: DatabaseSession) -> FileImportService:
         max_size_bytes=settings.max_upload_size_bytes,
         max_rows=settings.max_import_rows,
     )
+
+
+def get_financial_service(session: DatabaseSession) -> FinancialService:
+    """Build a request-scoped financial-domain service."""
+    return FinancialService(session)

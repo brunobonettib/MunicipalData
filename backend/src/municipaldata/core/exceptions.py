@@ -88,3 +88,25 @@ class FileImportNotFoundError(ApplicationError):
             message=f"File import '{import_id}' was not found.",
             status_code=status.HTTP_404_NOT_FOUND,
         )
+
+
+class ResourceNotFoundError(ApplicationError):
+    """Raised when a financial-domain resource does not exist."""
+
+    def __init__(self, resource: str, identifier: str) -> None:
+        super().__init__(
+            code=f"{resource}_not_found",
+            message=f"{resource.replace('_', ' ').title()} '{identifier}' was not found.",
+            status_code=status.HTTP_404_NOT_FOUND,
+        )
+
+
+class ResourceConflictError(ApplicationError):
+    """Raised when a business key or financial rule would be violated."""
+
+    def __init__(self, resource: str, message: str) -> None:
+        super().__init__(
+            code=f"{resource}_conflict",
+            message=message,
+            status_code=status.HTTP_409_CONFLICT,
+        )

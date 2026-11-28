@@ -85,3 +85,22 @@ Imports are identified by a unique SHA-256 content hash. Normalized valid rows,
 issues, counters, and source metadata are retained, while the untrusted raw file
 is not. This gives deterministic retries and operational traceability with a
 smaller sensitive-data and storage footprint.
+
+## D-011 — Separate financial amount semantics
+
+**Status:** Accepted
+
+Planned, agreed, committed, scheduled, and paid amounts are separate columns or
+aggregates. Effective value is agreed value plus signed value amendments. The
+dashboard never adds different semantic categories into one total, and active
+transfer allocation cannot exceed effective agreement value. These are explicit
+demonstration assumptions, not official public-administration regulations.
+
+## D-012 — Financial records are archived by status
+
+**Status:** Accepted
+
+Financial APIs update lifecycle status instead of exposing hard-delete endpoints.
+This preserves traceability and avoids removing transfers or amendments through
+ordinary administrative actions. Test cleanup remains isolated to synthetic test
+business keys.

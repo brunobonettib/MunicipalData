@@ -37,6 +37,8 @@ def test_api_import_is_persistent_idempotent_and_reportable(
         detail = client.get(f"/api/v1/imports/{import_id}")
         preview = client.get(f"/api/v1/imports/{import_id}/preview")
         report = client.get(f"/api/v1/imports/{import_id}/report")
+        promotion = client.post(f"/api/v1/imports/{import_id}/promote")
+        repeated_promotion = client.post(f"/api/v1/imports/{import_id}/promote")
 
     assert first.status_code == status.HTTP_201_CREATED
     assert first.json()["status"] == "completed_with_errors"
@@ -54,6 +56,10 @@ def test_api_import_is_persistent_idempotent_and_reportable(
     assert preview.json()["issues"]
     assert report.status_code == status.HTTP_200_OK
     assert report.content.startswith(b"\xef\xbb\xbfrow_number;field;code;message")
+    assert promotion.status_code == status.HTTP_200_OK
+    assert promotion.json()["created_agreements"] == 3
+    assert repeated_promotion.json()["created_agreements"] == 0
+    assert repeated_promotion.json()["existing_agreements"] == 3
     assert (
         postgres_session.scalar(select(func.count()).select_from(FileImportRecord)) == 1
     )

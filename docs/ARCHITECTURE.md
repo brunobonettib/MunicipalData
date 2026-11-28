@@ -119,6 +119,19 @@ request transaction. Identical content returns the existing immutable result.
 Malformed files are recorded as failed imports before the safe `422` response so
 operations retain a diagnostic trail.
 
+### Financial domain
+
+Agencies own agreements, municipalities receive them, and agreements aggregate
+transfers and amendments. Business keys prevent duplicate records. Values are
+stored as `NUMERIC(16,2)` and represented by `Decimal`; planned, agreed,
+committed, effective, scheduled, and paid values remain separate. Effective value
+equals the agreed base plus value amendments. Only non-cancelled transfers count
+toward allocation capacity, and their total cannot exceed effective value.
+
+Accepted staging rows are promoted explicitly and idempotently. Promotion creates
+synthetic import agencies when necessary, resolves municipalities against the
+official catalogue, and links each new agreement to its source import.
+
 ### Consistent expected errors
 
 Application, validation, and framework HTTP errors use the same `code` and

@@ -51,3 +51,18 @@ record counters, and UTC timestamps. The hash is unique and makes repeated
 uploads idempotent. `import_rows` stores only normalized valid JSON payloads and
 their source row. `import_errors` stores safe row, field, code, and description
 diagnostics. Raw source files are not retained.
+
+## Financial domain
+
+| Entity | Business key | Important financial fields |
+| --- | --- | --- |
+| `agencies` | `code`; unique `name` | Active and synthetic provenance flags |
+| `agreements` | Agency + municipality + agreement number | Planned, agreed, committed amounts |
+| `transfers` | Agreement + transfer number | Amount, date, scheduled/paid/cancelled status |
+| `amendments` | Agreement + amendment number | Value delta and/or amended end date |
+
+All monetary columns use PostgreSQL `NUMERIC(16,2)`. Effective agreement value is
+the agreed amount plus value-amendment deltas. Paid totals include only `PAID`
+transfers; scheduled and cancelled values are never presented as paid. Synthetic
+records carry `synthetic=true` and descriptions identify their demonstration
+nature.

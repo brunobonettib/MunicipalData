@@ -19,6 +19,7 @@ dependencies = [
 municipaldata = "municipaldata.main:run"
 municipaldata-generate-samples = "municipaldata.scripts.generate_etl_samples:main"
 municipaldata-import-ibge = "municipaldata.scripts.import_ibge_municipalities:main"
+municipaldata-seed-demo = "municipaldata.scripts.seed_demo:main"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]

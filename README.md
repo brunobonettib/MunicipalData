@@ -7,8 +7,9 @@ Catarina system.
 
 The project currently contains the validated Phase 5 backend: a Python 3.13
 FastAPI application backed by PostgreSQL, official municipality reference data,
-safe CSV/XLSX normalization, transactional content-addressed imports, consistent
-contracts, and automated unit and integration tests.
+safe CSV/XLSX normalization, transactional content-addressed imports, exact
+financial management, consolidated indicators, deterministic demo data,
+consistent contracts, and automated unit and integration tests.
 
 ## Repository structure
 

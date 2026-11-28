@@ -57,3 +57,9 @@ class ImportPreviewResponse(BaseModel):
     row_limit: int
     issue_offset: int
     issue_limit: int
+
+
+class ImportPromotionResponse(BaseModel):
+    import_id: UUID
+    created_agreements: int
+    existing_agreements: int

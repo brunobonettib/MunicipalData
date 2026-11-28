@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from dataclasses import asdict
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
+from decimal import Decimal
 from hashlib import sha256
 from pathlib import Path
 from typing import Any
@@ -16,6 +17,7 @@ from municipaldata.core.exceptions import (
     FileImportNotFoundError,
     ImportFileTooLargeError,
     ImportProcessingError,
+    ResourceConflictError,
     UnsupportedImportFileError,
 )
 from municipaldata.database.models.file_import import (
@@ -23,6 +25,8 @@ from municipaldata.database.models.file_import import (
     ImportErrorRecord,
     ImportRowRecord,
 )
+from municipaldata.database.models.financial import AgencyRecord, AgreementRecord
+from municipaldata.database.models.municipality import MunicipalityRecord
 from municipaldata.etl.contracts import NormalizedAgreement, ProcessingIssue
 from municipaldata.etl.processor import AgreementFileProcessor
 from municipaldata.etl.readers import TabularReadError
@@ -195,6 +199,77 @@ class FileImportService:
             )
             for record in records
         ]
+
+    def promote(self, import_id: UUID) -> tuple[int, int]:
+        """Idempotently promote accepted staging rows into financial records."""
+        import_record = self.get(import_id)
+        if import_record.status == "failed":
+            raise ResourceConflictError(
+                "file_import", "A failed import has no accepted rows to promote."
+            )
+        rows = self._session.scalars(
+            select(ImportRowRecord)
+            .where(ImportRowRecord.import_id == import_id)
+            .order_by(ImportRowRecord.source_row)
+        ).all()
+        created = 0
+        existing = 0
+        for row in rows:
+            payload = row.payload
+            municipality = self._session.scalar(
+                select(MunicipalityRecord).where(
+                    MunicipalityRecord.ibge_code == payload["municipality_ibge_code"]
+                )
+            )
+            if municipality is None:
+                raise ResourceConflictError(
+                    "file_import",
+                    "An accepted row references a municipality absent from the catalogue.",
+                )
+            agency = self._session.scalar(
+                select(AgencyRecord).where(AgencyRecord.name == payload["agency"])
+            )
+            if agency is None:
+                agency_hash = sha256(payload["agency"].encode("utf-8")).hexdigest()[:12]
+                agency = AgencyRecord(
+                    code=f"IMP-{agency_hash.upper()}",
+                    name=payload["agency"],
+                    acronym=None,
+                    active=True,
+                    synthetic=True,
+                )
+                self._session.add(agency)
+                self._session.flush()
+            agreement = self._session.scalar(
+                select(AgreementRecord).where(
+                    AgreementRecord.agency_id == agency.id,
+                    AgreementRecord.municipality_id == municipality.id,
+                    AgreementRecord.agreement_number == payload["agreement_number"],
+                )
+            )
+            if agreement is not None:
+                existing += 1
+                continue
+            self._session.add(
+                AgreementRecord(
+                    municipality_id=municipality.id,
+                    agency_id=agency.id,
+                    import_id=import_id,
+                    external_id=payload["external_id"],
+                    agreement_number=payload["agreement_number"],
+                    description=payload["description"],
+                    status=payload["status"],
+                    planned_amount=None,
+                    agreed_amount=Decimal(payload["total_amount"]),
+                    committed_amount=Decimal("0.00"),
+                    start_date=date.fromisoformat(payload["start_date"]),
+                    end_date=date.fromisoformat(payload["end_date"]),
+                    synthetic=True,
+                )
+            )
+            created += 1
+        self._session.flush()
+        return created, existing
 
 
 def _serialize_record(record: NormalizedAgreement) -> dict[str, Any]:

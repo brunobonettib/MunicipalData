@@ -47,8 +47,8 @@ Status legend: `[x]` complete, `[ ]` pending.
 
 ## Phase 6 — Financial domain
 
-- [ ] Model agencies, agreements, transfers, and amendments.
-- [ ] Add consolidated queries, indicators, and reports.
+- [x] Model agencies, agreements, transfers, and amendments.
+- [x] Add consolidated queries, indicators, and reports.
 
 ## Phase 7 — Security and audit
 
