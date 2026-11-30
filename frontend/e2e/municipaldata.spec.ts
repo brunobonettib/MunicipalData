@@ -2,8 +2,10 @@ import { expect, test, type Page } from "@playwright/test";
 
 const analystEmail = process.env.E2E_ANALYST_EMAIL ?? "analyst.e2e@municipaldata.invalid";
 const viewerEmail = process.env.E2E_VIEWER_EMAIL ?? "viewer.e2e@municipaldata.invalid";
+const adminEmail = process.env.E2E_ADMIN_EMAIL ?? "admin.e2e@municipaldata.invalid";
 const analystPassword = process.env.E2E_ANALYST_PASSWORD;
 const viewerPassword = process.env.E2E_VIEWER_PASSWORD;
+const adminPassword = process.env.E2E_ADMIN_PASSWORD;
 const runId = process.env.E2E_RUN_ID ?? Date.now().toString();
 const agreementNumber = `E2E-CONV-${runId}`;
 const transferNumber = `E2E-REP-${runId}`;
@@ -17,8 +19,8 @@ async function login(page: Page, email: string, password: string) {
 }
 
 test.beforeAll(() => {
-  if (!analystPassword || !viewerPassword) {
-    throw new Error("E2E_ANALYST_PASSWORD and E2E_VIEWER_PASSWORD are required.");
+  if (!analystPassword || !viewerPassword || !adminPassword) {
+    throw new Error("E2E analyst, viewer, and admin passwords are required.");
   }
 });
 
@@ -73,6 +75,7 @@ test.describe.serial("MunicipalData full-stack journeys", () => {
   });
 
   test("processes valid, inconsistent, and idempotently repeated imports", async ({ page }) => {
+    const validFileName = `valid-${runId}.csv`;
     const validCsv = [
       "Identificador Externo;Cód. IBGE;Nome do Município;Órgão;Nº Convênio;Objeto;Valor Total;Data Início;Data Fim;Situação",
       `E2E-${runId};4205407;Florianópolis;Órgão Demonstrativo A;E2E-IMP-${runId};[DADO SINTÉTICO] Importação E2E;1234,56;01/01/2026;31/12/2026;Ativo`
@@ -81,16 +84,28 @@ test.describe.serial("MunicipalData full-stack journeys", () => {
     await page.getByRole("link", { name: "Importações" }).click();
 
     const input = page.locator('input[type="file"]');
-    await input.setInputFiles({ name: `valid-${runId}.csv`, mimeType: "text/csv", buffer: Buffer.from(validCsv) });
+    await input.setInputFiles({ name: validFileName, mimeType: "text/csv", buffer: Buffer.from(validCsv) });
     await page.getByRole("button", { name: "Processar arquivo" }).click();
     await expect(page.getByText("Arquivo processado e registrado com sucesso.")).toBeVisible();
+    await page.getByRole("link", { name: validFileName }).click();
+    await expect(page.getByText("Pré-visualização dos registros válidos")).toBeVisible();
+    await page.getByRole("button", { name: "Promover válidos" }).click();
+    await expect(page.getByText(/1 convênio\(s\) criado\(s\)/)).toBeVisible();
+    await page.getByRole("link", { name: "Importações" }).click();
 
     await input.setInputFiles({ name: "agreements_demo.csv", mimeType: "text/csv", buffer: Buffer.from(await (await import("node:fs/promises")).readFile("../data/samples/agreements_demo.csv")) });
     await page.getByRole("button", { name: "Processar arquivo" }).click();
     await expect(page.getByText(/Arquivo (processado|já processado)/)).toBeVisible();
     await expect(page.getByRole("cell", { name: "9" }).first()).toBeVisible();
+    await page.getByRole("link", { name: "agreements_demo.csv" }).click();
+    await expect(page.getByText("Inconsistências identificadas")).toBeVisible();
+    const downloadPromise = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Baixar CSV" }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toMatch(/^import-.*-issues\.csv$/);
+    await page.getByRole("link", { name: "Importações" }).click();
 
-    await input.setInputFiles({ name: `valid-${runId}.csv`, mimeType: "text/csv", buffer: Buffer.from(validCsv) });
+    await input.setInputFiles({ name: validFileName, mimeType: "text/csv", buffer: Buffer.from(validCsv) });
     await page.getByRole("button", { name: "Processar arquivo" }).click();
     await expect(page.getByText("Arquivo já processado: o resultado existente foi reutilizado.")).toBeVisible();
   });
@@ -113,6 +128,38 @@ test.describe.serial("MunicipalData full-stack journeys", () => {
       data: { code: `E2E-DENIED-${runId}`, name: "Should not exist", acronym: "NO" }
     });
     expect(forbidden.status()).toBe(403);
+  });
+
+  test("manages users, reads audit history, and revokes the session on logout", async ({ page, request }) => {
+    const managedEmail = `managed-${runId}@test.invalid`;
+    const managedPassword = `Managed-${runId}-Aa9`;
+    await login(page, adminEmail, adminPassword!);
+    const token = await page.evaluate(() => localStorage.getItem("municipaldata.token"));
+    expect(token).toBeTruthy();
+
+    await page.getByRole("link", { name: "Usuários" }).click();
+    await page.getByRole("button", { name: "Novo usuário" }).click();
+    await page.getByLabel("Nome").fill(`E2E Managed ${runId}`);
+    await page.getByLabel("E-mail").fill(managedEmail);
+    await page.getByLabel("Perfil").selectOption("VIEWER");
+    await page.getByLabel("Senha inicial").fill(managedPassword);
+    await page.getByRole("button", { name: "Criar usuário" }).click();
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(page.getByText(managedEmail)).toBeVisible();
+
+    await page.getByRole("link", { name: "Auditoria" }).click();
+    await page.locator("#audit-action").fill("HTTP_POST");
+    await page.locator("#audit-resource").fill("users");
+    await expect(page.getByRole("cell", { name: "HTTP_POST" }).first()).toBeVisible();
+    await expect(page.getByRole("cell", { name: "users" }).first()).toBeVisible();
+
+    await page.getByRole("button", { name: "Sair" }).click();
+    await expect(page.getByRole("heading", { name: "Acesse sua conta" })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => localStorage.getItem("municipaldata.token"))).toBeNull();
+    const revoked = await request.get("/api/v1/auth/me", {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    expect(revoked.status()).toBe(401);
   });
 
   test("keeps the principal workflow usable on a mobile viewport", async ({ page }) => {

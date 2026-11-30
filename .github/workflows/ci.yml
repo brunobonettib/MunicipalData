@@ -98,6 +98,7 @@ jobs:
       MUNICIPALDATA_JWT_SECRET: ci-only-secret-with-at-least-32-characters
       E2E_ANALYST_EMAIL: analyst.e2e@municipaldata.invalid
       E2E_VIEWER_EMAIL: viewer.e2e@municipaldata.invalid
+      E2E_ADMIN_EMAIL: admin.e2e@municipaldata.invalid
       E2E_BASE_URL: http://127.0.0.1:5173
     steps:
       - uses: actions/checkout@v7
@@ -131,8 +132,10 @@ jobs:
           echo "::add-mask::$E2E_PASSWORD"
           echo "E2E_ANALYST_PASSWORD=$E2E_PASSWORD" >> "$GITHUB_ENV"
           echo "E2E_VIEWER_PASSWORD=$E2E_PASSWORD" >> "$GITHUB_ENV"
+          echo "E2E_ADMIN_PASSWORD=$E2E_PASSWORD" >> "$GITHUB_ENV"
           MUNICIPALDATA_NEW_USER_PASSWORD="$E2E_PASSWORD" uv run municipaldata-create-user --email "$E2E_ANALYST_EMAIL" --name "Analyst E2E" --role ANALYST
           MUNICIPALDATA_NEW_USER_PASSWORD="$E2E_PASSWORD" uv run municipaldata-create-user --email "$E2E_VIEWER_EMAIL" --name "Viewer E2E" --role VIEWER
+          MUNICIPALDATA_NEW_USER_PASSWORD="$E2E_PASSWORD" uv run municipaldata-create-user --email "$E2E_ADMIN_EMAIL" --name "Admin E2E" --role ADMIN
       - name: Start API and frontend
         run: |
           cd backend

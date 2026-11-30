@@ -212,42 +212,76 @@ class FileImportService:
             .where(ImportRowRecord.import_id == import_id)
             .order_by(ImportRowRecord.source_row)
         ).all()
+        if not rows:
+            return 0, 0
+
+        payloads = [row.payload for row in rows]
+        municipality_codes = {payload["municipality_ibge_code"] for payload in payloads}
+        municipalities = self._session.scalars(
+            select(MunicipalityRecord).where(
+                MunicipalityRecord.ibge_code.in_(municipality_codes)
+            )
+        ).all()
+        municipalities_by_code = {
+            municipality.ibge_code: municipality for municipality in municipalities
+        }
+        missing_codes = municipality_codes - municipalities_by_code.keys()
+        if missing_codes:
+            raise ResourceConflictError(
+                "file_import",
+                "An accepted row references a municipality absent from the catalogue.",
+            )
+
+        agency_names = {payload["agency"] for payload in payloads}
+        agencies = self._session.scalars(
+            select(AgencyRecord).where(AgencyRecord.name.in_(agency_names))
+        ).all()
+        agencies_by_name = {agency.name: agency for agency in agencies}
+        for agency_name in sorted(agency_names - agencies_by_name.keys()):
+            agency_hash = sha256(agency_name.encode("utf-8")).hexdigest()[:12]
+            agency = AgencyRecord(
+                code=f"IMP-{agency_hash.upper()}",
+                name=agency_name,
+                acronym=None,
+                active=True,
+                synthetic=True,
+            )
+            self._session.add(agency)
+            agencies_by_name[agency_name] = agency
+        self._session.flush()
+
+        agency_ids = {agency.id for agency in agencies_by_name.values()}
+        municipality_ids = {
+            municipality.id for municipality in municipalities_by_code.values()
+        }
+        agreement_numbers = {payload["agreement_number"] for payload in payloads}
+        agreements = self._session.scalars(
+            select(AgreementRecord).where(
+                AgreementRecord.agency_id.in_(agency_ids),
+                AgreementRecord.municipality_id.in_(municipality_ids),
+                AgreementRecord.agreement_number.in_(agreement_numbers),
+            )
+        ).all()
+        agreement_keys = {
+            (
+                agreement.agency_id,
+                agreement.municipality_id,
+                agreement.agreement_number,
+            )
+            for agreement in agreements
+        }
+
         created = 0
         existing = 0
-        for row in rows:
-            payload = row.payload
-            municipality = self._session.scalar(
-                select(MunicipalityRecord).where(
-                    MunicipalityRecord.ibge_code == payload["municipality_ibge_code"]
-                )
+        for payload in payloads:
+            municipality = municipalities_by_code[payload["municipality_ibge_code"]]
+            agency = agencies_by_name[payload["agency"]]
+            agreement_key = (
+                agency.id,
+                municipality.id,
+                payload["agreement_number"],
             )
-            if municipality is None:
-                raise ResourceConflictError(
-                    "file_import",
-                    "An accepted row references a municipality absent from the catalogue.",
-                )
-            agency = self._session.scalar(
-                select(AgencyRecord).where(AgencyRecord.name == payload["agency"])
-            )
-            if agency is None:
-                agency_hash = sha256(payload["agency"].encode("utf-8")).hexdigest()[:12]
-                agency = AgencyRecord(
-                    code=f"IMP-{agency_hash.upper()}",
-                    name=payload["agency"],
-                    acronym=None,
-                    active=True,
-                    synthetic=True,
-                )
-                self._session.add(agency)
-                self._session.flush()
-            agreement = self._session.scalar(
-                select(AgreementRecord).where(
-                    AgreementRecord.agency_id == agency.id,
-                    AgreementRecord.municipality_id == municipality.id,
-                    AgreementRecord.agreement_number == payload["agreement_number"],
-                )
-            )
-            if agreement is not None:
+            if agreement_key in agreement_keys:
                 existing += 1
                 continue
             self._session.add(
@@ -267,6 +301,7 @@ class FileImportService:
                     synthetic=True,
                 )
             )
+            agreement_keys.add(agreement_key)
             created += 1
         self._session.flush()
         return created, existing
