@@ -25,6 +25,12 @@ Physical table: `municipalities`.
 - Search indexes: municipality name and region.
 - Official source: `https://servicodados.ibge.gov.br/api/v1/localidades/estados/42/municipios`.
 
+The runtime bundle `municipaldata/data/ibge_sc_municipalities.json` contains the
+validated 295-row official catalogue used for offline and CI reproducibility. It
+stores IBGE code, official name, immediate region, state, and source provenance;
+it contains no financial or personal data. The remote refresh applies the same
+catalogue validation before persistence.
+
 ## Agreement import layout
 
 | Canonical field | Accepted examples | Rule |

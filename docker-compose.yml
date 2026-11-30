@@ -17,7 +17,53 @@ services:
       timeout: 5s
       retries: 10
       start_period: 10s
+    networks: [municipaldata]
     restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      MUNICIPALDATA_ENVIRONMENT: ${MUNICIPALDATA_ENVIRONMENT:-development}
+      MUNICIPALDATA_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-municipaldata}:${POSTGRES_PASSWORD:-municipaldata_dev}@db:5432/${POSTGRES_DB:-municipaldata}
+      MUNICIPALDATA_JWT_SECRET: ${MUNICIPALDATA_JWT_SECRET:-local-compose-secret-change-before-production}
+      MUNICIPALDATA_CORS_ORIGINS: http://localhost:${FRONTEND_PORT:-8080},http://127.0.0.1:${FRONTEND_PORT:-8080}
+      MUNICIPALDATA_IMPORT_REFERENCE: ${MUNICIPALDATA_IMPORT_REFERENCE:-true}
+      MUNICIPALDATA_RUN_DEMO_SEED: ${MUNICIPALDATA_RUN_DEMO_SEED:-true}
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks: [municipaldata]
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "${FRONTEND_PORT:-8080}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks: [municipaldata]
+    restart: unless-stopped
+
+networks:
+  municipaldata:
+    driver: bridge
 
 volumes:
   municipaldata_postgres:

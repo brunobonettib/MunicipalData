@@ -137,3 +137,38 @@ Route modules are lazy-loaded to keep the initial administration shell smaller.
 The Sites skill was applied in local-only mode because publication is explicitly
 prohibited. No Site was registered or deployed. Vite remains the source of truth
 and Phase 9 packages the same build in Docker.
+
+## D-017 — Validated offline reference snapshot
+
+**Status:** Accepted
+
+The repository carries a small, validated snapshot of the 295 public IBGE Santa
+Catarina municipality records. Compose and CI use it so reproducibility does not
+depend on external uptime. A separate remote mode refreshes from the official API;
+both paths apply identical validation and transactional upsert behavior.
+
+## D-018 — Non-root multi-stage containers
+
+**Status:** Accepted
+
+Backend and frontend images separate dependency/build work from runtime content
+and run as unprivileged users. Compose is the local production-like contract:
+PostgreSQL health precedes migrations/reference/seed work, which precedes API and
+web health. Development defaults are not represented as production-ready secrets.
+
+## D-019 — Layered CI with a real browser
+
+**Status:** Accepted
+
+Backend and frontend quality gates run independently, then an isolated PostgreSQL
+job exercises the assembled system in Chromium. E2E identities and passwords are
+synthetic, generated/masked at runtime, and never committed. Local screenshots are
+opt-in so CI does not create repository diffs.
+
+## D-020 — Tests must tolerate existing developer data
+
+**Status:** Accepted
+
+PostgreSQL integration tests use scoped business keys, collision-resistant fixture
+content, and before/after or filtered counts. They must not require or erase a
+globally empty development database.

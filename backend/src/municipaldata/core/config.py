@@ -39,10 +39,17 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def reject_development_secret_in_production(self) -> "Settings":
-        if self.environment == "production" and self.jwt_secret.startswith(
-            "local-development"
-        ):
-            raise ValueError("MUNICIPALDATA_JWT_SECRET must be set in production.")
+        normalized_secret = self.jwt_secret.casefold()
+        unsafe_production_secret = (
+            len(self.jwt_secret) < 32
+            or normalized_secret.startswith(("local-", "development-"))
+            or "change-before-production" in normalized_secret
+        )
+        if self.environment == "production" and unsafe_production_secret:
+            raise ValueError(
+                "MUNICIPALDATA_JWT_SECRET must be a non-development secret with "
+                "at least 32 characters in production."
+            )
         return self
 
 

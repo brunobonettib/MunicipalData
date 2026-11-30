@@ -38,6 +38,8 @@ Desktop.ini
 
 # Frontend
 node_modules/
+playwright-report/
+test-results/
 
 # Local and sensitive data
 data/raw/

@@ -4,64 +4,57 @@ Status legend: `[x]` complete, `[ ]` pending.
 
 ## Phase 1 — Foundation
 
-- [x] Inspect the existing workspace and Git repository.
-- [x] Configure project metadata and ignore rules.
-- [x] Configure Ruff and Pytest.
-- [x] Create the FastAPI application and `GET /health`.
-- [x] Add the first automated endpoint test.
-- [x] Complete test and quality verification.
-- [x] Document local execution.
+- [x] Establish the Python package, quality tools, health endpoint, and baseline documentation.
 
 ## Phase 2 — Backend fundamentals
 
-- [x] Organize routes with `APIRouter`.
-- [x] Define Pydantic schemas and consistent errors.
-- [x] Introduce dependency injection where concrete dependencies exist.
-- [x] Implement municipality endpoints without persistence.
+- [x] Separate routers, schemas, services, errors, and injected dependencies.
+- [x] Implement the first versioned municipality contracts and tests.
 
-## Phase 3 — Database
+## Phase 3 — PostgreSQL persistence
 
-- [x] Add PostgreSQL 18 with Docker Compose and a persistent volume.
-- [x] Load settings from environment variables.
-- [x] Configure SQLAlchemy 2.x sessions and transaction boundaries.
-- [x] Configure versioned Alembic migrations.
-- [x] Persist municipalities with constraints and indexes.
-- [x] Add search, filters, sorting, and accent-insensitive matching.
-- [x] Add `/ready` database dependency verification.
-- [x] Import all 295 SC municipalities from the public IBGE API idempotently.
-- [x] Validate migrations and repositories against PostgreSQL.
+- [x] Add SQLAlchemy, Alembic, PostgreSQL constraints, search, and readiness.
+- [x] Import and validate all 295 official Santa Catarina municipalities.
 
 ## Phase 4 — Data engineering
 
-- [x] Add safe CSV and XLSX extraction with Pandas and OpenPyXL.
-- [x] Detect layouts and normalize columns, dates, text, and Brazilian money.
-- [x] Classify valid, invalid, and duplicate records.
-- [x] Reject formula-like content without evaluating spreadsheet formulas.
-- [x] Generate reproducible synthetic CSV and XLSX samples and safe error reports.
-- [x] Validate identical classification across CSV and XLSX.
+- [x] Safely extract and normalize CSV/XLSX data without formula execution.
+- [x] Classify valid, invalid, and duplicate rows and generate safe reports.
 
-## Phase 5 — ETL pipeline
+## Phase 5 — Transactional ETL
 
-- [x] Implement controlled file uploads and import processing.
-- [x] Add deduplication, idempotency, transactions, and error reports.
+- [x] Add controlled uploads, SHA-256 idempotency, staging, history, preview,
+  failure audit, issue reports, and explicit promotion.
 
 ## Phase 6 — Financial domain
 
-- [x] Model agencies, agreements, transfers, and amendments.
-- [x] Add consolidated queries, indicators, and reports.
+- [x] Implement agencies, agreements, transfers, amendments, history, exact
+  financial rules, consolidated indicators, reports, and deterministic demo data.
 
 ## Phase 7 — Security and audit
 
-- [x] Add authentication, RBAC, audit trails, and structured logging.
-- [x] Add security-focused tests and data-protection review.
+- [x] Add Argon2id authentication, expiring/revocable JWTs, ADMIN/ANALYST/VIEWER
+  RBAC, audit trails, structured logs, CORS, and login throttling.
 
 ## Phase 8 — Frontend
 
-- [x] Create the React, TypeScript, Vite, and Tailwind application.
-- [x] Implement administrative workflows and dashboards.
+- [x] Deliver the responsive React administration application and all operational
+  workflows backed by the real API.
 
 ## Phase 9 — Professional delivery
 
-- [ ] Complete Docker Compose and GitHub Actions.
-- [ ] Complete architecture, data-model, usage, quality, and security docs.
-- [ ] Prepare the repository for publication after explicit approval.
+- [x] Bundle the validated official IBGE snapshot for offline startup.
+- [x] Containerize the non-root API and frontend with integrated health checks.
+- [x] Add GitHub Actions for backend, frontend, PostgreSQL, audit, and Chromium E2E.
+- [x] Add six Playwright tests covering the principal full-stack and RBAC flows.
+- [x] Generate and inspect desktop/mobile screenshots from the live stack.
+- [x] Complete architecture, data, security, usage, test, and delivery docs.
+- [x] Perform final review and correct isolation and production-secret gaps.
+- [x] Prepare for publication without pushing or creating remote resources.
+
+## Future evolution (outside the approved phases)
+
+- [ ] Replace browser token storage with secure same-site cookies or a BFF.
+- [ ] Add a shared rate-limit store before horizontal scaling.
+- [ ] Add hosted observability, backups, TLS, and secret management when authorized.
+- [ ] Add richer versioned reference datasets when a concrete analysis requires them.

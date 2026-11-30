@@ -1,5 +1,7 @@
 """Tests for the official IBGE municipality catalogue parser."""
 
+import json
+
 import pytest
 
 from municipaldata.scripts import import_ibge_municipalities
@@ -51,3 +53,14 @@ def test_parse_ibge_payload_rejects_duplicate_codes(
 
     with pytest.raises(ValueError, match="duplicate municipality codes"):
         import_ibge_municipalities.parse_ibge_payload([record, record])
+
+
+def test_bundled_catalogue_is_complete_and_valid() -> None:
+    with import_ibge_municipalities.BUNDLED_CATALOGUE.open(encoding="utf-8") as source:
+        municipalities = import_ibge_municipalities.parse_bundled_payload(
+            json.load(source)
+        )
+
+    assert len(municipalities) == 295
+    assert municipalities[0].ibge_code.startswith("42")
+    assert all(item.name and item.region for item in municipalities)

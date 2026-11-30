@@ -1,0 +1,1477 @@
+[
+  {
+    "ibge_code": "4200051",
+    "name": "Abdon Batista",
+    "region": "Joaçaba - Herval d'Oeste"
+  },
+  {
+    "ibge_code": "4200101",
+    "name": "Abelardo Luz",
+    "region": "Xanxerê"
+  },
+  {
+    "ibge_code": "4200200",
+    "name": "Agrolândia",
+    "region": "Rio do Sul"
+  },
+  {
+    "ibge_code": "4200309",
+    "name": "Agronômica",
+    "region": "Rio do Sul"
+  },
+  {
+    "ibge_code": "4200705",
+    "name": "Alfredo Wagner",
+    "region": "Florianópolis"
+  },
+  {
+    "ibge_code": "4200754",
+    "name": "Alto Bela Vista",
+    "region": "Concórdia"
+  },
+  {
+    "ibge_code": "4200804",
+    "name": "Anchieta",
+    "region": "São Miguel do Oeste"
+  },
+  {
+    "ibge_code": "4200903",
+    "name": "Angelina",
+    "region": "Florianópolis"
+  },
+  {
+    "ibge_code": "4201000",
+    "name": "Anita Garibaldi",
+    "region": "Lages"
+  },
+  {
+    "ibge_code": "4201109",
+    "name": "Anitápolis",
+    "region": "Florianópolis"
+  },
+  {
+    "ibge_code": "4201208",
+    "name": "Antônio Carlos",
+    "region": "Florianópolis"
+  },
+  {
+    "ibge_code": "4201257",
+    "name": "Apiúna",
+    "region": "Blumenau"
+  },
+  {
+    "ibge_code": "4201273",
+    "name": "Arabutã",
+    "region": "Concórdia"
+  },
+  {
+    "ibge_code": "4201307",
+    "name": "Araquari",
+    "region": "Joinville"
+  },
+  {
+    "ibge_code": "4201406",
+    "name": "Araranguá",
+    "region": "Araranguá"
+  },
+  {
+    "ibge_code": "4201505",
+    "name": "Armazém",
+    "region": "Tubarão"
+  },
+  {
+    "ibge_code": "4201604",
+    "name": "Arroio Trinta",
+    "region": "Videira"
+  },
+  {
+    "ibge_code": "4201653",
+    "name": "Arvoredo",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4201703",
+    "name": "Ascurra",
+    "region": "Blumenau"
+  },
+  {
+    "ibge_code": "4201802",
+    "name": "Atalanta",
+    "region": "Rio do Sul"
+  },
+  {
+    "ibge_code": "4201901",
+    "name": "Aurora",
+    "region": "Rio do Sul"
+  },
+  {
+    "ibge_code": "4201950",
+    "name": "Balneário Arroio do Silva",
+    "region": "Araranguá"
+  },
+  {
+    "ibge_code": "4202057",
+    "name": "Balneário Barra do Sul",
+    "region": "Joinville"
+  },
+  {
+    "ibge_code": "4202008",
+    "name": "Balneário Camboriú",
+    "region": "Itajaí"
+  },
+  {
+    "ibge_code": "4202073",
+    "name": "Balneário Gaivota",
+    "region": "Araranguá"
+  },
+  {
+    "ibge_code": "4212809",
+    "name": "Balneário Piçarras",
+    "region": "Itajaí"
+  },
+  {
+    "ibge_code": "4220000",
+    "name": "Balneário Rincão",
+    "region": "Criciúma"
+  },
+  {
+    "ibge_code": "4202081",
+    "name": "Bandeirante",
+    "region": "São Miguel do Oeste"
+  },
+  {
+    "ibge_code": "4202099",
+    "name": "Barra Bonita",
+    "region": "São Miguel do Oeste"
+  },
+  {
+    "ibge_code": "4202107",
+    "name": "Barra Velha",
+    "region": "Itajaí"
+  },
+  {
+    "ibge_code": "4202131",
+    "name": "Bela Vista do Toldo",
+    "region": "Mafra"
+  },
+  {
+    "ibge_code": "4202156",
+    "name": "Belmonte",
+    "region": "São Miguel do Oeste"
+  },
+  {
+    "ibge_code": "4202206",
+    "name": "Benedito Novo",
+    "region": "Blumenau"
+  },
+  {
+    "ibge_code": "4202305",
+    "name": "Biguaçu",
+    "region": "Florianópolis"
+  },
+  {
+    "ibge_code": "4202404",
+    "name": "Blumenau",
+    "region": "Blumenau"
+  },
+  {
+    "ibge_code": "4202438",
+    "name": "Bocaina do Sul",
+    "region": "Lages"
+  },
+  {
+    "ibge_code": "4202503",
+    "name": "Bom Jardim da Serra",
+    "region": "Lages"
+  },
+  {
+    "ibge_code": "4202537",
+    "name": "Bom Jesus",
+    "region": "Xanxerê"
+  },
+  {
+    "ibge_code": "4202578",
+    "name": "Bom Jesus do Oeste",
+    "region": "Maravilha"
+  },
+  {
+    "ibge_code": "4202602",
+    "name": "Bom Retiro",
+    "region": "Lages"
+  },
+  {
+    "ibge_code": "4202453",
+    "name": "Bombinhas",
+    "region": "Itajaí"
+  },
+  {
+    "ibge_code": "4202701",
+    "name": "Botuverá",
+    "region": "Brusque"
+  },
+  {
+    "ibge_code": "4202800",
+    "name": "Braço do Norte",
+    "region": "Tubarão"
+  },
+  {
+    "ibge_code": "4202859",
+    "name": "Braço do Trombudo",
+    "region": "Rio do Sul"
+  },
+  {
+    "ibge_code": "4202875",
+    "name": "Brunópolis",
+    "region": "Curitibanos"
+  },
+  {
+    "ibge_code": "4202909",
+    "name": "Brusque",
+    "region": "Brusque"
+  },
+  {
+    "ibge_code": "4203105",
+    "name": "Caibi",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4203154",
+    "name": "Calmon",
+    "region": "Caçador"
+  },
+  {
+    "ibge_code": "4203204",
+    "name": "Camboriú",
+    "region": "Itajaí"
+  },
+  {
+    "ibge_code": "4203303",
+    "name": "Campo Alegre",
+    "region": "São Bento do Sul - Rio Negrinho"
+  },
+  {
+    "ibge_code": "4203402",
+    "name": "Campo Belo do Sul",
+    "region": "Lages"
+  },
+  {
+    "ibge_code": "4203501",
+    "name": "Campo Erê",
+    "region": "São Lourenço do Oeste"
+  },
+  {
+    "ibge_code": "4203600",
+    "name": "Campos Novos",
+    "region": "Joaçaba - Herval d'Oeste"
+  },
+  {
+    "ibge_code": "4203709",
+    "name": "Canelinha",
+    "region": "Brusque"
+  },
+  {
+    "ibge_code": "4203808",
+    "name": "Canoinhas",
+    "region": "Mafra"
+  },
+  {
+    "ibge_code": "4203907",
+    "name": "Capinzal",
+    "region": "Joaçaba - Herval d'Oeste"
+  },
+  {
+    "ibge_code": "4203956",
+    "name": "Capivari de Baixo",
+    "region": "Tubarão"
+  },
+  {
+    "ibge_code": "4203253",
+    "name": "Capão Alto",
+    "region": "Lages"
+  },
+  {
+    "ibge_code": "4204004",
+    "name": "Catanduvas",
+    "region": "Joaçaba - Herval d'Oeste"
+  },
+  {
+    "ibge_code": "4204103",
+    "name": "Caxambu do Sul",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4203006",
+    "name": "Caçador",
+    "region": "Caçador"
+  },
+  {
+    "ibge_code": "4204152",
+    "name": "Celso Ramos",
+    "region": "Joaçaba - Herval d'Oeste"
+  },
+  {
+    "ibge_code": "4204178",
+    "name": "Cerro Negro",
+    "region": "Lages"
+  },
+  {
+    "ibge_code": "4204194",
+    "name": "Chapadão do Lageado",
+    "region": "Ituporanga"
+  },
+  {
+    "ibge_code": "4204202",
+    "name": "Chapecó",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4204251",
+    "name": "Cocal do Sul",
+    "region": "Criciúma"
+  },
+  {
+    "ibge_code": "4204301",
+    "name": "Concórdia",
+    "region": "Concórdia"
+  },
+  {
+    "ibge_code": "4204350",
+    "name": "Cordilheira Alta",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4204400",
+    "name": "Coronel Freitas",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4204459",
+    "name": "Coronel Martins",
+    "region": "Xanxerê"
+  },
+  {
+    "ibge_code": "4204558",
+    "name": "Correia Pinto",
+    "region": "Lages"
+  },
+  {
+    "ibge_code": "4204509",
+    "name": "Corupá",
+    "region": "Joinville"
+  },
+  {
+    "ibge_code": "4204608",
+    "name": "Criciúma",
+    "region": "Criciúma"
+  },
+  {
+    "ibge_code": "4204707",
+    "name": "Cunha Porã",
+    "region": "Maravilha"
+  },
+  {
+    "ibge_code": "4204756",
+    "name": "Cunhataí",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4204806",
+    "name": "Curitibanos",
+    "region": "Curitibanos"
+  },
+  {
+    "ibge_code": "4204905",
+    "name": "Descanso",
+    "region": "São Miguel do Oeste"
+  },
+  {
+    "ibge_code": "4205001",
+    "name": "Dionísio Cerqueira",
+    "region": "São Miguel do Oeste"
+  },
+  {
+    "ibge_code": "4205100",
+    "name": "Dona Emma",
+    "region": "Ibirama - Presidente Getúlio"
+  },
+  {
+    "ibge_code": "4205159",
+    "name": "Doutor Pedrinho",
+    "region": "Blumenau"
+  },
+  {
+    "ibge_code": "4205175",
+    "name": "Entre Rios",
+    "region": "Xanxerê"
+  },
+  {
+    "ibge_code": "4205191",
+    "name": "Ermo",
+    "region": "Araranguá"
+  },
+  {
+    "ibge_code": "4205209",
+    "name": "Erval Velho",
+    "region": "Joaçaba - Herval d'Oeste"
+  },
+  {
+    "ibge_code": "4205308",
+    "name": "Faxinal dos Guedes",
+    "region": "Xanxerê"
+  },
+  {
+    "ibge_code": "4205357",
+    "name": "Flor do Sertão",
+    "region": "São Miguel do Oeste"
+  },
+  {
+    "ibge_code": "4205407",
+    "name": "Florianópolis",
+    "region": "Florianópolis"
+  },
+  {
+    "ibge_code": "4205431",
+    "name": "Formosa do Sul",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4205456",
+    "name": "Forquilhinha",
+    "region": "Criciúma"
+  },
+  {
+    "ibge_code": "4205506",
+    "name": "Fraiburgo",
+    "region": "Videira"
+  },
+  {
+    "ibge_code": "4205555",
+    "name": "Frei Rogério",
+    "region": "Curitibanos"
+  },
+  {
+    "ibge_code": "4205605",
+    "name": "Galvão",
+    "region": "São Lourenço do Oeste"
+  },
+  {
+    "ibge_code": "4205704",
+    "name": "Garopaba",
+    "region": "Florianópolis"
+  },
+  {
+    "ibge_code": "4205803",
+    "name": "Garuva",
+    "region": "Joinville"
+  },
+  {
+    "ibge_code": "4205902",
+    "name": "Gaspar",
+    "region": "Blumenau"
+  },
+  {
+    "ibge_code": "4206009",
+    "name": "Governador Celso Ramos",
+    "region": "Florianópolis"
+  },
+  {
+    "ibge_code": "4206207",
+    "name": "Gravatal",
+    "region": "Tubarão"
+  },
+  {
+    "ibge_code": "4206108",
+    "name": "Grão-Pará",
+    "region": "Tubarão"
+  },
+  {
+    "ibge_code": "4206306",
+    "name": "Guabiruba",
+    "region": "Brusque"
+  },
+  {
+    "ibge_code": "4206405",
+    "name": "Guaraciaba",
+    "region": "São Miguel do Oeste"
+  },
+  {
+    "ibge_code": "4206504",
+    "name": "Guaramirim",
+    "region": "Joinville"
+  },
+  {
+    "ibge_code": "4206603",
+    "name": "Guarujá do Sul",
+    "region": "São Miguel do Oeste"
+  },
+  {
+    "ibge_code": "4206652",
+    "name": "Guatambú",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4206702",
+    "name": "Herval d'Oeste",
+    "region": "Joaçaba - Herval d'Oeste"
+  },
+  {
+    "ibge_code": "4206751",
+    "name": "Ibiam",
+    "region": "Videira"
+  },
+  {
+    "ibge_code": "4206801",
+    "name": "Ibicaré",
+    "region": "Joaçaba - Herval d'Oeste"
+  },
+  {
+    "ibge_code": "4206900",
+    "name": "Ibirama",
+    "region": "Ibirama - Presidente Getúlio"
+  },
+  {
+    "ibge_code": "4207106",
+    "name": "Ilhota",
+    "region": "Blumenau"
+  },
+  {
+    "ibge_code": "4207205",
+    "name": "Imaruí",
+    "region": "Tubarão"
+  },
+  {
+    "ibge_code": "4207304",
+    "name": "Imbituba",
+    "region": "Florianópolis"
+  },
+  {
+    "ibge_code": "4207403",
+    "name": "Imbuia",
+    "region": "Ituporanga"
+  },
+  {
+    "ibge_code": "4207502",
+    "name": "Indaial",
+    "region": "Blumenau"
+  },
+  {
+    "ibge_code": "4207577",
+    "name": "Iomerê",
+    "region": "Videira"
+  },
+  {
+    "ibge_code": "4207601",
+    "name": "Ipira",
+    "region": "Concórdia"
+  },
+  {
+    "ibge_code": "4207650",
+    "name": "Iporã do Oeste",
+    "region": "São Miguel do Oeste"
+  },
+  {
+    "ibge_code": "4207684",
+    "name": "Ipuaçu",
+    "region": "Xanxerê"
+  },
+  {
+    "ibge_code": "4207700",
+    "name": "Ipumirim",
+    "region": "Concórdia"
+  },
+  {
+    "ibge_code": "4207759",
+    "name": "Iraceminha",
+    "region": "Maravilha"
+  },
+  {
+    "ibge_code": "4207809",
+    "name": "Irani",
+    "region": "Concórdia"
+  },
+  {
+    "ibge_code": "4207858",
+    "name": "Irati",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4207908",
+    "name": "Irineópolis",
+    "region": "Mafra"
+  },
+  {
+    "ibge_code": "4208104",
+    "name": "Itaiópolis",
+    "region": "Mafra"
+  },
+  {
+    "ibge_code": "4208203",
+    "name": "Itajaí",
+    "region": "Itajaí"
+  },
+  {
+    "ibge_code": "4208302",
+    "name": "Itapema",
+    "region": "Itajaí"
+  },
+  {
+    "ibge_code": "4208401",
+    "name": "Itapiranga",
+    "region": "São Miguel do Oeste"
+  },
+  {
+    "ibge_code": "4208450",
+    "name": "Itapoá",
+    "region": "Joinville"
+  },
+  {
+    "ibge_code": "4208500",
+    "name": "Ituporanga",
+    "region": "Ituporanga"
+  },
+  {
+    "ibge_code": "4208005",
+    "name": "Itá",
+    "region": "Concórdia"
+  },
+  {
+    "ibge_code": "4207007",
+    "name": "Içara",
+    "region": "Criciúma"
+  },
+  {
+    "ibge_code": "4208609",
+    "name": "Jaborá",
+    "region": "Joaçaba - Herval d'Oeste"
+  },
+  {
+    "ibge_code": "4208708",
+    "name": "Jacinto Machado",
+    "region": "Araranguá"
+  },
+  {
+    "ibge_code": "4208807",
+    "name": "Jaguaruna",
+    "region": "Tubarão"
+  },
+  {
+    "ibge_code": "4208906",
+    "name": "Jaraguá do Sul",
+    "region": "Joinville"
+  },
+  {
+    "ibge_code": "4208955",
+    "name": "Jardinópolis",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4209003",
+    "name": "Joaçaba",
+    "region": "Joaçaba - Herval d'Oeste"
+  },
+  {
+    "ibge_code": "4209102",
+    "name": "Joinville",
+    "region": "Joinville"
+  },
+  {
+    "ibge_code": "4209151",
+    "name": "José Boiteux",
+    "region": "Ibirama - Presidente Getúlio"
+  },
+  {
+    "ibge_code": "4209177",
+    "name": "Jupiá",
+    "region": "São Lourenço do Oeste"
+  },
+  {
+    "ibge_code": "4209201",
+    "name": "Lacerdópolis",
+    "region": "Joaçaba - Herval d'Oeste"
+  },
+  {
+    "ibge_code": "4209300",
+    "name": "Lages",
+    "region": "Lages"
+  },
+  {
+    "ibge_code": "4209409",
+    "name": "Laguna",
+    "region": "Tubarão"
+  },
+  {
+    "ibge_code": "4209458",
+    "name": "Lajeado Grande",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4209508",
+    "name": "Laurentino",
+    "region": "Rio do Sul"
+  },
+  {
+    "ibge_code": "4209607",
+    "name": "Lauro Müller",
+    "region": "Criciúma"
+  },
+  {
+    "ibge_code": "4209706",
+    "name": "Lebon Régis",
+    "region": "Caçador"
+  },
+  {
+    "ibge_code": "4209805",
+    "name": "Leoberto Leal",
+    "region": "Ituporanga"
+  },
+  {
+    "ibge_code": "4209854",
+    "name": "Lindóia do Sul",
+    "region": "Concórdia"
+  },
+  {
+    "ibge_code": "4209904",
+    "name": "Lontras",
+    "region": "Rio do Sul"
+  },
+  {
+    "ibge_code": "4210001",
+    "name": "Luiz Alves",
+    "region": "Itajaí"
+  },
+  {
+    "ibge_code": "4210035",
+    "name": "Luzerna",
+    "region": "Joaçaba - Herval d'Oeste"
+  },
+  {
+    "ibge_code": "4210050",
+    "name": "Macieira",
+    "region": "Caçador"
+  },
+  {
+    "ibge_code": "4210100",
+    "name": "Mafra",
+    "region": "Mafra"
+  },
+  {
+    "ibge_code": "4210209",
+    "name": "Major Gercino",
+    "region": "Brusque"
+  },
+  {
+    "ibge_code": "4210308",
+    "name": "Major Vieira",
+    "region": "Mafra"
+  },
+  {
+    "ibge_code": "4210407",
+    "name": "Maracajá",
+    "region": "Araranguá"
+  },
+  {
+    "ibge_code": "4210506",
+    "name": "Maravilha",
+    "region": "Maravilha"
+  },
+  {
+    "ibge_code": "4210555",
+    "name": "Marema",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4210605",
+    "name": "Massaranduba",
+    "region": "Joinville"
+  },
+  {
+    "ibge_code": "4210704",
+    "name": "Matos Costa",
+    "region": "Caçador"
+  },
+  {
+    "ibge_code": "4210803",
+    "name": "Meleiro",
+    "region": "Araranguá"
+  },
+  {
+    "ibge_code": "4210852",
+    "name": "Mirim Doce",
+    "region": "Rio do Sul"
+  },
+  {
+    "ibge_code": "4210902",
+    "name": "Modelo",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4211009",
+    "name": "Mondaí",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4211058",
+    "name": "Monte Carlo",
+    "region": "Videira"
+  },
+  {
+    "ibge_code": "4211108",
+    "name": "Monte Castelo",
+    "region": "Mafra"
+  },
+  {
+    "ibge_code": "4211256",
+    "name": "Morro Grande",
+    "region": "Criciúma"
+  },
+  {
+    "ibge_code": "4211207",
+    "name": "Morro da Fumaça",
+    "region": "Criciúma"
+  },
+  {
+    "ibge_code": "4211306",
+    "name": "Navegantes",
+    "region": "Itajaí"
+  },
+  {
+    "ibge_code": "4211405",
+    "name": "Nova Erechim",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4211454",
+    "name": "Nova Itaberaba",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4211504",
+    "name": "Nova Trento",
+    "region": "Brusque"
+  },
+  {
+    "ibge_code": "4211603",
+    "name": "Nova Veneza",
+    "region": "Criciúma"
+  },
+  {
+    "ibge_code": "4211652",
+    "name": "Novo Horizonte",
+    "region": "São Lourenço do Oeste"
+  },
+  {
+    "ibge_code": "4211702",
+    "name": "Orleans",
+    "region": "Criciúma"
+  },
+  {
+    "ibge_code": "4211751",
+    "name": "Otacílio Costa",
+    "region": "Lages"
+  },
+  {
+    "ibge_code": "4211801",
+    "name": "Ouro",
+    "region": "Joaçaba - Herval d'Oeste"
+  },
+  {
+    "ibge_code": "4211850",
+    "name": "Ouro Verde",
+    "region": "Xanxerê"
+  },
+  {
+    "ibge_code": "4211876",
+    "name": "Paial",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4211892",
+    "name": "Painel",
+    "region": "Lages"
+  },
+  {
+    "ibge_code": "4211900",
+    "name": "Palhoça",
+    "region": "Florianópolis"
+  },
+  {
+    "ibge_code": "4212007",
+    "name": "Palma Sola",
+    "region": "São Miguel do Oeste"
+  },
+  {
+    "ibge_code": "4212056",
+    "name": "Palmeira",
+    "region": "Lages"
+  },
+  {
+    "ibge_code": "4212106",
+    "name": "Palmitos",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4212205",
+    "name": "Papanduva",
+    "region": "Mafra"
+  },
+  {
+    "ibge_code": "4212239",
+    "name": "Paraíso",
+    "region": "São Miguel do Oeste"
+  },
+  {
+    "ibge_code": "4212254",
+    "name": "Passo de Torres",
+    "region": "Araranguá"
+  },
+  {
+    "ibge_code": "4212270",
+    "name": "Passos Maia",
+    "region": "Xanxerê"
+  },
+  {
+    "ibge_code": "4212304",
+    "name": "Paulo Lopes",
+    "region": "Florianópolis"
+  },
+  {
+    "ibge_code": "4212403",
+    "name": "Pedras Grandes",
+    "region": "Tubarão"
+  },
+  {
+    "ibge_code": "4212502",
+    "name": "Penha",
+    "region": "Itajaí"
+  },
+  {
+    "ibge_code": "4212601",
+    "name": "Peritiba",
+    "region": "Concórdia"
+  },
+  {
+    "ibge_code": "4212650",
+    "name": "Pescaria Brava",
+    "region": "Tubarão"
+  },
+  {
+    "ibge_code": "4212700",
+    "name": "Petrolândia",
+    "region": "Ituporanga"
+  },
+  {
+    "ibge_code": "4212908",
+    "name": "Pinhalzinho",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4213005",
+    "name": "Pinheiro Preto",
+    "region": "Videira"
+  },
+  {
+    "ibge_code": "4213104",
+    "name": "Piratuba",
+    "region": "Concórdia"
+  },
+  {
+    "ibge_code": "4213153",
+    "name": "Planalto Alegre",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4213203",
+    "name": "Pomerode",
+    "region": "Blumenau"
+  },
+  {
+    "ibge_code": "4213302",
+    "name": "Ponte Alta",
+    "region": "Lages"
+  },
+  {
+    "ibge_code": "4213351",
+    "name": "Ponte Alta do Norte",
+    "region": "Curitibanos"
+  },
+  {
+    "ibge_code": "4213401",
+    "name": "Ponte Serrada",
+    "region": "Xanxerê"
+  },
+  {
+    "ibge_code": "4213500",
+    "name": "Porto Belo",
+    "region": "Itajaí"
+  },
+  {
+    "ibge_code": "4213609",
+    "name": "Porto União",
+    "region": "Mafra"
+  },
+  {
+    "ibge_code": "4213708",
+    "name": "Pouso Redondo",
+    "region": "Rio do Sul"
+  },
+  {
+    "ibge_code": "4213807",
+    "name": "Praia Grande",
+    "region": "Araranguá"
+  },
+  {
+    "ibge_code": "4213906",
+    "name": "Presidente Castello Branco",
+    "region": "Concórdia"
+  },
+  {
+    "ibge_code": "4214003",
+    "name": "Presidente Getúlio",
+    "region": "Ibirama - Presidente Getúlio"
+  },
+  {
+    "ibge_code": "4214102",
+    "name": "Presidente Nereu",
+    "region": "Rio do Sul"
+  },
+  {
+    "ibge_code": "4214151",
+    "name": "Princesa",
+    "region": "São Miguel do Oeste"
+  },
+  {
+    "ibge_code": "4214201",
+    "name": "Quilombo",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4214300",
+    "name": "Rancho Queimado",
+    "region": "Florianópolis"
+  },
+  {
+    "ibge_code": "4214904",
+    "name": "Rio Fortuna",
+    "region": "Tubarão"
+  },
+  {
+    "ibge_code": "4215000",
+    "name": "Rio Negrinho",
+    "region": "São Bento do Sul - Rio Negrinho"
+  },
+  {
+    "ibge_code": "4215059",
+    "name": "Rio Rufino",
+    "region": "Lages"
+  },
+  {
+    "ibge_code": "4214409",
+    "name": "Rio das Antas",
+    "region": "Videira"
+  },
+  {
+    "ibge_code": "4214508",
+    "name": "Rio do Campo",
+    "region": "Rio do Sul"
+  },
+  {
+    "ibge_code": "4214607",
+    "name": "Rio do Oeste",
+    "region": "Rio do Sul"
+  },
+  {
+    "ibge_code": "4214805",
+    "name": "Rio do Sul",
+    "region": "Rio do Sul"
+  },
+  {
+    "ibge_code": "4214706",
+    "name": "Rio dos Cedros",
+    "region": "Blumenau"
+  },
+  {
+    "ibge_code": "4215075",
+    "name": "Riqueza",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4215109",
+    "name": "Rodeio",
+    "region": "Blumenau"
+  },
+  {
+    "ibge_code": "4215208",
+    "name": "Romelândia",
+    "region": "São Miguel do Oeste"
+  },
+  {
+    "ibge_code": "4215307",
+    "name": "Salete",
+    "region": "Rio do Sul"
+  },
+  {
+    "ibge_code": "4215356",
+    "name": "Saltinho",
+    "region": "Maravilha"
+  },
+  {
+    "ibge_code": "4215406",
+    "name": "Salto Veloso",
+    "region": "Videira"
+  },
+  {
+    "ibge_code": "4215455",
+    "name": "Sangão",
+    "region": "Tubarão"
+  },
+  {
+    "ibge_code": "4215505",
+    "name": "Santa Cecília",
+    "region": "Curitibanos"
+  },
+  {
+    "ibge_code": "4215554",
+    "name": "Santa Helena",
+    "region": "São Miguel do Oeste"
+  },
+  {
+    "ibge_code": "4215604",
+    "name": "Santa Rosa de Lima",
+    "region": "Tubarão"
+  },
+  {
+    "ibge_code": "4215653",
+    "name": "Santa Rosa do Sul",
+    "region": "Araranguá"
+  },
+  {
+    "ibge_code": "4215679",
+    "name": "Santa Terezinha",
+    "region": "Rio do Sul"
+  },
+  {
+    "ibge_code": "4215687",
+    "name": "Santa Terezinha do Progresso",
+    "region": "Maravilha"
+  },
+  {
+    "ibge_code": "4215695",
+    "name": "Santiago do Sul",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4215703",
+    "name": "Santo Amaro da Imperatriz",
+    "region": "Florianópolis"
+  },
+  {
+    "ibge_code": "4217303",
+    "name": "Saudades",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4217402",
+    "name": "Schroeder",
+    "region": "Joinville"
+  },
+  {
+    "ibge_code": "4217501",
+    "name": "Seara",
+    "region": "Concórdia"
+  },
+  {
+    "ibge_code": "4217550",
+    "name": "Serra Alta",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4217600",
+    "name": "Siderópolis",
+    "region": "Criciúma"
+  },
+  {
+    "ibge_code": "4217709",
+    "name": "Sombrio",
+    "region": "Araranguá"
+  },
+  {
+    "ibge_code": "4217758",
+    "name": "Sul Brasil",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4215802",
+    "name": "São Bento do Sul",
+    "region": "São Bento do Sul - Rio Negrinho"
+  },
+  {
+    "ibge_code": "4215752",
+    "name": "São Bernardino",
+    "region": "São Lourenço do Oeste"
+  },
+  {
+    "ibge_code": "4215901",
+    "name": "São Bonifácio",
+    "region": "Florianópolis"
+  },
+  {
+    "ibge_code": "4216008",
+    "name": "São Carlos",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4216057",
+    "name": "São Cristóvão do Sul",
+    "region": "Curitibanos"
+  },
+  {
+    "ibge_code": "4216107",
+    "name": "São Domingos",
+    "region": "Xanxerê"
+  },
+  {
+    "ibge_code": "4216206",
+    "name": "São Francisco do Sul",
+    "region": "Joinville"
+  },
+  {
+    "ibge_code": "4216503",
+    "name": "São Joaquim",
+    "region": "Lages"
+  },
+  {
+    "ibge_code": "4216602",
+    "name": "São José",
+    "region": "Florianópolis"
+  },
+  {
+    "ibge_code": "4216701",
+    "name": "São José do Cedro",
+    "region": "São Miguel do Oeste"
+  },
+  {
+    "ibge_code": "4216800",
+    "name": "São José do Cerrito",
+    "region": "Lages"
+  },
+  {
+    "ibge_code": "4216305",
+    "name": "São João Batista",
+    "region": "Brusque"
+  },
+  {
+    "ibge_code": "4216354",
+    "name": "São João do Itaperiú",
+    "region": "Joinville"
+  },
+  {
+    "ibge_code": "4216255",
+    "name": "São João do Oeste",
+    "region": "São Miguel do Oeste"
+  },
+  {
+    "ibge_code": "4216404",
+    "name": "São João do Sul",
+    "region": "Araranguá"
+  },
+  {
+    "ibge_code": "4216909",
+    "name": "São Lourenço do Oeste",
+    "region": "São Lourenço do Oeste"
+  },
+  {
+    "ibge_code": "4217006",
+    "name": "São Ludgero",
+    "region": "Tubarão"
+  },
+  {
+    "ibge_code": "4217105",
+    "name": "São Martinho",
+    "region": "Tubarão"
+  },
+  {
+    "ibge_code": "4217154",
+    "name": "São Miguel da Boa Vista",
+    "region": "Maravilha"
+  },
+  {
+    "ibge_code": "4217204",
+    "name": "São Miguel do Oeste",
+    "region": "São Miguel do Oeste"
+  },
+  {
+    "ibge_code": "4217253",
+    "name": "São Pedro de Alcântara",
+    "region": "Florianópolis"
+  },
+  {
+    "ibge_code": "4217808",
+    "name": "Taió",
+    "region": "Rio do Sul"
+  },
+  {
+    "ibge_code": "4217907",
+    "name": "Tangará",
+    "region": "Videira"
+  },
+  {
+    "ibge_code": "4217956",
+    "name": "Tigrinhos",
+    "region": "Maravilha"
+  },
+  {
+    "ibge_code": "4218004",
+    "name": "Tijucas",
+    "region": "Itajaí"
+  },
+  {
+    "ibge_code": "4218103",
+    "name": "Timbé do Sul",
+    "region": "Araranguá"
+  },
+  {
+    "ibge_code": "4218202",
+    "name": "Timbó",
+    "region": "Blumenau"
+  },
+  {
+    "ibge_code": "4218251",
+    "name": "Timbó Grande",
+    "region": "Caçador"
+  },
+  {
+    "ibge_code": "4218350",
+    "name": "Treviso",
+    "region": "Criciúma"
+  },
+  {
+    "ibge_code": "4218509",
+    "name": "Treze Tílias",
+    "region": "Joaçaba - Herval d'Oeste"
+  },
+  {
+    "ibge_code": "4218400",
+    "name": "Treze de Maio",
+    "region": "Tubarão"
+  },
+  {
+    "ibge_code": "4218608",
+    "name": "Trombudo Central",
+    "region": "Rio do Sul"
+  },
+  {
+    "ibge_code": "4218301",
+    "name": "Três Barras",
+    "region": "Mafra"
+  },
+  {
+    "ibge_code": "4218707",
+    "name": "Tubarão",
+    "region": "Tubarão"
+  },
+  {
+    "ibge_code": "4218756",
+    "name": "Tunápolis",
+    "region": "São Miguel do Oeste"
+  },
+  {
+    "ibge_code": "4218806",
+    "name": "Turvo",
+    "region": "Araranguá"
+  },
+  {
+    "ibge_code": "4218855",
+    "name": "União do Oeste",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4218905",
+    "name": "Urubici",
+    "region": "Lages"
+  },
+  {
+    "ibge_code": "4218954",
+    "name": "Urupema",
+    "region": "Lages"
+  },
+  {
+    "ibge_code": "4219002",
+    "name": "Urussanga",
+    "region": "Criciúma"
+  },
+  {
+    "ibge_code": "4219150",
+    "name": "Vargem",
+    "region": "Joaçaba - Herval d'Oeste"
+  },
+  {
+    "ibge_code": "4219176",
+    "name": "Vargem Bonita",
+    "region": "Joaçaba - Herval d'Oeste"
+  },
+  {
+    "ibge_code": "4219101",
+    "name": "Vargeão",
+    "region": "Xanxerê"
+  },
+  {
+    "ibge_code": "4219200",
+    "name": "Vidal Ramos",
+    "region": "Ituporanga"
+  },
+  {
+    "ibge_code": "4219309",
+    "name": "Videira",
+    "region": "Videira"
+  },
+  {
+    "ibge_code": "4219358",
+    "name": "Vitor Meireles",
+    "region": "Ibirama - Presidente Getúlio"
+  },
+  {
+    "ibge_code": "4219408",
+    "name": "Witmarsum",
+    "region": "Ibirama - Presidente Getúlio"
+  },
+  {
+    "ibge_code": "4219507",
+    "name": "Xanxerê",
+    "region": "Xanxerê"
+  },
+  {
+    "ibge_code": "4219606",
+    "name": "Xavantina",
+    "region": "Xanxerê"
+  },
+  {
+    "ibge_code": "4219705",
+    "name": "Xaxim",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4219853",
+    "name": "Zortéa",
+    "region": "Joaçaba - Herval d'Oeste"
+  },
+  {
+    "ibge_code": "4200408",
+    "name": "Água Doce",
+    "region": "Joaçaba - Herval d'Oeste"
+  },
+  {
+    "ibge_code": "4200556",
+    "name": "Águas Frias",
+    "region": "Chapecó"
+  },
+  {
+    "ibge_code": "4200606",
+    "name": "Águas Mornas",
+    "region": "Florianópolis"
+  },
+  {
+    "ibge_code": "4200507",
+    "name": "Águas de Chapecó",
+    "region": "Chapecó"
+  }
+]

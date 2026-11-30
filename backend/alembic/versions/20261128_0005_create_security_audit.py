@@ -91,7 +91,9 @@ def upgrade() -> None:
             server_default=sa.text("now()"),
             nullable=False,
         ),
-        sa.CheckConstraint("email = lower(email)", name=op.f("ck_users_email_lowercase")),
+        sa.CheckConstraint(
+            "email = lower(email)", name=op.f("ck_users_email_lowercase")
+        ),
         sa.CheckConstraint(
             "token_version >= 0", name=op.f("ck_users_token_version_non_negative")
         ),

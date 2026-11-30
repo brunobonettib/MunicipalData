@@ -1,8 +1,10 @@
 """Import Santa Catarina municipalities from the public IBGE Localidades API."""
 
+import argparse
 import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 from urllib.request import Request, urlopen
 from uuid import uuid4
@@ -17,6 +19,7 @@ IBGE_MUNICIPALITIES_URL = (
     "?orderBy=nome"
 )
 EXPECTED_SC_MUNICIPALITY_COUNT = 295
+BUNDLED_CATALOGUE = Path(__file__).parents[1] / "data" / "ibge_sc_municipalities.json"
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,6 +74,38 @@ def parse_ibge_payload(payload: object) -> list[IbgeMunicipality]:
             )
         )
 
+    return validate_catalogue(municipalities)
+
+
+def parse_bundled_payload(payload: object) -> list[IbgeMunicipality]:
+    """Validate the repository snapshot generated from the official response."""
+    if not isinstance(payload, list):
+        raise ValueError("Bundled IBGE catalogue must be a list.")
+    municipalities = []
+    for item in payload:
+        if not isinstance(item, dict):
+            raise ValueError("Bundled municipality record must be an object.")
+        ibge_code = item.get("ibge_code")
+        name = item.get("name")
+        region = item.get("region")
+        if (
+            not isinstance(ibge_code, str)
+            or len(ibge_code) != 7
+            or not ibge_code.startswith("42")
+            or not isinstance(name, str)
+            or not name.strip()
+            or not isinstance(region, str)
+            or not region.strip()
+        ):
+            raise ValueError("Bundled municipality contains invalid fields.")
+        municipalities.append(IbgeMunicipality(ibge_code, name, region))
+    return validate_catalogue(municipalities)
+
+
+def validate_catalogue(
+    municipalities: list[IbgeMunicipality],
+) -> list[IbgeMunicipality]:
+    """Enforce the expected complete and unique Santa Catarina catalogue."""
     if len(municipalities) != EXPECTED_SC_MUNICIPALITY_COUNT:
         raise ValueError(
             "Unexpected Santa Catarina municipality count: "
@@ -115,6 +150,18 @@ def import_municipalities(municipalities: list[IbgeMunicipality]) -> int:
 
 def main() -> None:
     """Fetch, validate, and persist the official municipality catalogue."""
-    municipalities = parse_ibge_payload(fetch_ibge_payload())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--source",
+        choices=("remote", "bundled"),
+        default="remote",
+        help="Use the live IBGE API or the versioned official snapshot.",
+    )
+    args = parser.parse_args()
+    if args.source == "remote":
+        municipalities = parse_ibge_payload(fetch_ibge_payload())
+    else:
+        with BUNDLED_CATALOGUE.open(encoding="utf-8") as source:
+            municipalities = parse_bundled_payload(json.load(source))
     processed = import_municipalities(municipalities)
-    print(f"Processed {processed} official IBGE municipalities.")
+    print(f"Processed {processed} official IBGE municipalities from {args.source}.")

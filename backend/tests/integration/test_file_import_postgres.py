@@ -18,10 +18,15 @@ pytestmark = pytest.mark.integration
 SAMPLE_PATH = Path(__file__).parents[3] / "data" / "samples" / "agreements_demo.csv"
 
 
+def integration_sample() -> bytes:
+    """Return the sample with a test-only hash that cannot collide with demo data."""
+    return SAMPLE_PATH.read_bytes().replace(b"DEMO-", b"INTEGRATION-")
+
+
 def test_api_import_is_persistent_idempotent_and_reportable(
     postgres_session: Session,
 ) -> None:
-    content = SAMPLE_PATH.read_bytes()
+    content = integration_sample()
 
     with TestClient(app) as client:
         first = client.post(
@@ -50,7 +55,7 @@ def test_api_import_is_persistent_idempotent_and_reportable(
     assert second.json()["id"] == import_id
     assert second.json()["idempotent_replay"] is True
     assert history.status_code == status.HTTP_200_OK
-    assert history.json()["total"] == 1
+    assert any(item["id"] == import_id for item in history.json()["items"])
     assert detail.status_code == status.HTTP_200_OK
     assert len(preview.json()["rows"]) == 3
     assert preview.json()["issues"]
@@ -61,7 +66,12 @@ def test_api_import_is_persistent_idempotent_and_reportable(
     assert repeated_promotion.json()["created_agreements"] == 0
     assert repeated_promotion.json()["existing_agreements"] == 3
     assert (
-        postgres_session.scalar(select(func.count()).select_from(FileImportRecord)) == 1
+        postgres_session.scalar(
+            select(func.count())
+            .select_from(FileImportRecord)
+            .where(FileImportRecord.file_name.like("integration-%"))
+        )
+        == 1
     )
 
 
@@ -83,8 +93,12 @@ def test_corrupt_xlsx_is_audited_before_unprocessable_response(
 
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
     assert response.json()["code"] == "import_processing_failed"
-    assert history.json()["total"] == 1
-    assert history.json()["items"][0]["status"] == "failed"
+    corrupt_history = next(
+        item
+        for item in history.json()["items"]
+        if item["file_name"] == "integration-corrupt.xlsx"
+    )
+    assert corrupt_history["status"] == "failed"
     record = postgres_session.scalar(
         select(FileImportRecord).where(
             FileImportRecord.file_name == "integration-corrupt.xlsx"
@@ -98,12 +112,16 @@ def test_size_limit_rejects_before_any_database_write(
     postgres_session: Session,
 ) -> None:
     service = FileImportService(postgres_session, max_size_bytes=4, max_rows=10)
+    count_before = postgres_session.scalar(
+        select(func.count()).select_from(FileImportRecord)
+    )
 
     with pytest.raises(ImportFileTooLargeError):
         service.process_upload(file_name="integration-too-large.csv", content=b"12345")
 
     assert (
-        postgres_session.scalar(select(func.count()).select_from(FileImportRecord)) == 0
+        postgres_session.scalar(select(func.count()).select_from(FileImportRecord))
+        == count_before
     )
 
 
@@ -115,9 +133,12 @@ def test_staged_import_can_be_rolled_back_atomically(
         max_size_bytes=1024 * 1024,
         max_rows=100,
     )
+    count_before = postgres_session.scalar(
+        select(func.count()).select_from(FileImportRecord)
+    )
     record, replay = service.process_upload(
         file_name="integration-rollback.csv",
-        content=SAMPLE_PATH.read_bytes(),
+        content=integration_sample(),
     )
     assert replay is False
     assert record.id is not None
@@ -125,5 +146,6 @@ def test_staged_import_can_be_rolled_back_atomically(
     postgres_session.rollback()
 
     assert (
-        postgres_session.scalar(select(func.count()).select_from(FileImportRecord)) == 0
+        postgres_session.scalar(select(func.count()).select_from(FileImportRecord))
+        == count_before
     )

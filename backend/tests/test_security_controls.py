@@ -28,6 +28,28 @@ def test_production_rejects_repository_development_secret() -> None:
 
 
 @pytest.mark.parametrize(
+    "secret",
+    [
+        "local-compose-secret-change-before-production",
+        "too-short",
+        "development-secret-with-more-than-thirty-two-characters",
+    ],
+)
+def test_production_rejects_other_unsafe_secrets(secret: str) -> None:
+    with pytest.raises(ValidationError):
+        Settings(environment="production", jwt_secret=secret)
+
+
+def test_production_accepts_a_long_non_development_secret() -> None:
+    settings = Settings(
+        environment="production",
+        jwt_secret="9f02c31b7e814385aa529b6a1dcd7f48",
+    )
+
+    assert settings.environment == "production"
+
+
+@pytest.mark.parametrize(
     "password",
     ["short", "alllowercase123", "ALLUPPERCASE123", "NoDigitsPassword!"],
 )

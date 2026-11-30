@@ -1,186 +1,157 @@
 # Architecture
 
-## Current state
+## System context
 
-MunicipalData is a modular monolith. In Phase 3, the FastAPI backend uses focused
-modules inside the `src` layout:
+MunicipalData is a modular monolith with a separately built single-page web
+application. PostgreSQL is the only durable store. All business APIs are
+versioned under `/api/v1`; `/health` and `/ready` are operational contracts.
 
-```text
-backend/
-├── src/municipaldata/
-│   ├── api/             # Routers and dependency providers
-│   ├── core/            # Application exceptions and HTTP translation
-│   ├── database/        # SQLAlchemy engine, models, and session boundary
-│   ├── models/          # Framework-independent domain records
-│   ├── repositories/    # Persistence contracts and SQLAlchemy adapters
-│   ├── schemas/         # Pydantic HTTP contracts
-│   ├── services/        # Municipality use cases and rules
-│   └── main.py          # Application factory and process entry point
-├── alembic/             # Versioned PostgreSQL schema migrations
-├── tests/               # Unit, endpoint, and PostgreSQL integration tests
-└── pyproject.toml       # Package, test, and quality configuration
+```mermaid
+flowchart TB
+    User[Portfolio user] --> Web[React SPA]
+    Web --> Nginx[Nginx static server and reverse proxy]
+    Nginx --> API[FastAPI application]
+    API --> PostgreSQL[(PostgreSQL 18)]
+    Maintainer[Local maintainer] --> CLI[uv CLI commands]
+    CLI --> PostgreSQL
+    Snapshot[Bundled IBGE snapshot] --> CLI
+    IBGE[Public IBGE API] -. explicit refresh .-> CLI
 ```
 
-`municipaldata.main` creates the application, composes the top-level router, and
-registers exception handlers. Municipality requests then follow this direction:
+Docker Compose creates one private network. Only the frontend, API, and a
+conflict-safe PostgreSQL host port are exposed locally. Backend and frontend run
+as non-root users and have independent health checks. Nginx serves immutable
+assets, applies security headers, supports SPA fallback, and proxies API health
+and domain paths.
+
+## Backend boundaries
 
 ```text
-HTTP request -> router -> injected service -> repository -> SQLAlchemy -> PostgreSQL
-                   |              |
-             Pydantic schema   domain model
+backend/src/municipaldata/
+├── api/             routers and FastAPI dependency providers
+├── core/            configuration, exceptions, handlers, and rate limiting
+├── database/        engine, session boundary, and SQLAlchemy models
+├── data/            validated offline reference catalogue
+├── etl/             extraction, normalization, classification, and reports
+├── models/          framework-independent domain records
+├── repositories/    persistence contracts and SQLAlchemy adapters
+├── schemas/         external Pydantic contracts
+├── scripts/         migration-adjacent maintenance and seed commands
+├── services/        use cases, financial rules, imports, and security
+└── main.py          application composition and process entry point
 ```
 
-Each request receives a SQLAlchemy session. The dependency commits successful
-requests and rolls back exceptions, which makes the request a transaction
-boundary. Unit tests inject a test-only repository double; integration tests use
-the real PostgreSQL adapter.
+Requests flow inward through stable contracts:
 
-## Initial decisions
-
-### Modular monolith
-
-A single deployable backend minimizes operational complexity while allowing clear
-module boundaries. Microservices are not justified by the current scope.
-
-### `src` layout
-
-Application code lives under `src/municipaldata`. This prevents tests from
-accidentally importing the repository folder instead of the installed package,
-which exposes packaging errors earlier.
-
-### Explicit health contract
-
-`GET /health` uses a Pydantic response model. FastAPI validates and documents the
-outgoing contract, while the endpoint remains independent of future database
-health until that infrastructure exists.
-
-### Versioned municipality routes
-
-Domain routes start at `/api/v1`; the operational `/health` route remains
-unversioned. This permits future contract evolution without treating process
-health as a domain resource.
-
-### HTTP and domain separation
-
-Pydantic schemas validate external input and serialize output. The frozen
-`Municipality` dataclass carries domain state without depending on FastAPI or
-Pydantic. Route functions contain HTTP concerns, while `MunicipalityService`
-owns uniqueness, timestamps, and not-found behavior.
-
-### Dependency injection without a container
-
-FastAPI's `Depends` injects a municipality service from an explicit provider.
-Tests override that provider with an isolated repository. No external dependency
-injection framework is justified.
-
-### PostgreSQL as the authoritative store
-
-PostgreSQL is the only durable database. The application does not silently fall
-back to memory or SQLite. UUID primary keys, unique IBGE codes, format checks,
-non-negative populations, source provenance, and state constraints are enforced
-by migrations as well as request validation.
-
-### Official municipality reference import
-
-`municipaldata-import-ibge` downloads the public IBGE Localidades endpoint for
-state code 42, validates the expected 295 unique municipality codes, and performs
-one PostgreSQL upsert transaction. It stores the immediate geographic region and
-marks records with `data_source=ibge`. Population remains null because the source
-does not provide it.
-
-### Portuguese text search
-
-PostgreSQL's `unaccent` extension supports case- and accent-insensitive name
-search, so `Florianopolis` matches `Florianópolis`. The extension is introduced
-through its own migration.
-
-### Tabular data pipeline
-
-Phase 4 introduces a framework-independent processing pipeline:
-
-```text
-CSV/XLSX -> safe extraction -> canonical layout -> type normalization
-         -> row validation -> business-key deduplication -> processing result
+```mermaid
+flowchart LR
+    Request --> Router
+    Router --> Schema[Pydantic schema]
+    Router --> Service[Application service]
+    Service --> Repository
+    Repository --> ORM[SQLAlchemy]
+    ORM --> DB[(PostgreSQL)]
+    Service --> Domain[Domain rules]
 ```
 
-All columns are initially read as objects so Pandas cannot silently convert IBGE
-codes or financial values. Brazilian money is parsed directly into `Decimal`.
-OpenPyXL loads formulas as inert text with `data_only=False`; formula-like values
-are rejected and never executed. A processing result separates valid, invalid,
-and duplicate rows and can generate a UTF-8 CSV issue report protected against
-spreadsheet injection.
+Each request receives a SQLAlchemy session. Successful requests commit and
+exceptions roll back, making the request the transaction boundary. Expected
+application, validation, and framework errors share a safe `code`/`message`
+envelope without echoing submitted secrets or raw row values.
 
-### Transactional import boundary
+## Relational model
 
-The upload API reads at most the configured byte limit plus one byte, accepts only
-CSV/XLSX, hashes content with SHA-256, and never stores the raw source file. A
-successful request stages normalized valid rows and all issues in the same
-request transaction. Identical content returns the existing immutable result.
-Malformed files are recorded as failed imports before the safe `422` response so
-operations retain a diagnostic trail.
+```mermaid
+erDiagram
+    MUNICIPALITIES ||--o{ AGREEMENTS : receives
+    AGENCIES ||--o{ AGREEMENTS : grants
+    FILE_IMPORTS ||--o{ IMPORT_ROWS : stages
+    FILE_IMPORTS ||--o{ IMPORT_ERRORS : records
+    FILE_IMPORTS o|--o{ AGREEMENTS : promotes
+    AGREEMENTS ||--o{ TRANSFERS : contains
+    AGREEMENTS ||--o{ AMENDMENTS : changes
+    ACCESS_ROLES ||--o{ USERS : authorizes
+    USERS o|--o{ AUDIT_EVENTS : performs
+```
 
-### Financial domain
+UUIDs are internal identifiers. Explicit business keys prevent duplicate
+municipalities, agencies, agreements, transfers, and amendments. Money is always
+`NUMERIC(16,2)` in PostgreSQL and `Decimal` in Python. UTC-aware timestamps are
+used for persistence and audit events.
 
-Agencies own agreements, municipalities receive them, and agreements aggregate
-transfers and amendments. Business keys prevent duplicate records. Values are
-stored as `NUMERIC(16,2)` and represented by `Decimal`; planned, agreed,
-committed, effective, scheduled, and paid values remain separate. Effective value
-equals the agreed base plus value amendments. Only non-cancelled transfers count
-toward allocation capacity, and their total cannot exceed effective value.
+## Import and promotion flow
 
-Accepted staging rows are promoted explicitly and idempotently. Promotion creates
-synthetic import agencies when necessary, resolves municipalities against the
-official catalogue, and links each new agreement to its source import.
+1. The upload boundary reads at most the configured limit plus one byte.
+2. Extension, MIME/content, workbook structure, row count, and canonical layout
+   are checked in memory.
+3. Values remain objects until explicitly normalized; monetary text goes directly
+   to `Decimal`, never through binary floating point.
+4. OpenPyXL loads formulas as inert text. Formula-like values are rejected and
+   issue CSV cells are protected from spreadsheet injection.
+5. Rows are classified as valid, invalid, or duplicate by normalized business key.
+6. SHA-256 identifies source content. A repeated file reuses the immutable result.
+7. Normalized rows, issues, counters, and metadata commit atomically; raw bytes are
+   never retained.
+8. An explicit promotion resolves official municipalities and idempotently creates
+   financial records linked to the import.
 
-### Identity and authorization
+## Financial rules
 
-Users reference one persistent ADMIN, ANALYST, or VIEWER role. Passwords use
-Argon2id through `pwdlib`. Short-lived HS256 JWTs contain the user ID, issued and
-expiry instants, unique token ID, role hint, and token version. Every protected
-request reloads the active user and role from PostgreSQL; logout, password change,
-or deactivation increments the version and invalidates all older tokens.
+Agencies grant agreements to municipalities. Agreements aggregate transfers and
+amendments. Planned, agreed, committed, effective, scheduled, and paid amounts
+remain separate. Effective value is the agreed base plus signed value amendments.
+Only non-cancelled transfers consume allocation capacity, and their total cannot
+exceed the effective agreement value. Ordinary APIs change lifecycle status
+instead of hard-deleting financial history.
 
-FastAPI dependencies enforce roles in the backend. VIEWER is read-only, ANALYST
-may manage financial and import records, and ADMIN also manages users and reads
-audit history. Successful mutations and login outcomes create audit records.
-Request middleware adds a request ID and emits JSON-structured metadata without
-request bodies, credentials, or tokens.
+These are explicit demonstration assumptions, not official regulatory rules.
 
-### Frontend application
+## Identity and authorization
 
-The React single-page application is a separate Vite build. An authentication
-provider owns the in-browser access token lifecycle; TanStack Query owns remote
-server state and invalidation. Routes are loaded lazily, the protected layout is
-shared, and ADMIN-only pages are guarded in navigation while the backend remains
-the authorization authority.
+Persistent roles are ADMIN, ANALYST, and VIEWER. Passwords use Argon2id. Expiring
+HS256 access tokens contain identity, role hint, issued/expiry times, a unique ID,
+and token version. Every protected request reloads the active user and role from
+PostgreSQL; logout, password rotation, or deactivation increments the version and
+invalidates older tokens.
 
-Tailwind utilities and a small application stylesheet implement the MunicipalData
-design language. Radix Dialog supplies accessible modal behavior, Recharts renders
-API-backed indicators, and reusable state components cover loading, empty, error,
-feedback, status, and pagination behavior. Vite proxies local API traffic without
-embedding backend URLs in components.
+FastAPI dependencies are the authorization boundary. VIEWER is read-only,
+ANALYST manages imports and financial data, and ADMIN additionally manages users
+and views audit history. The frontend hides unavailable actions only as a usability
+aid. Mutations and authentication outcomes create audit events; request middleware
+adds request IDs and structured metadata without bodies or tokens.
 
-### Consistent expected errors
+## Frontend architecture
 
-Application, validation, and framework HTTP errors use the same `code` and
-`message` envelope. Validation responses may add field-level `details`, but omit
-the submitted input to reduce accidental data exposure.
+The React SPA uses a small authentication context for identity/token lifecycle and
+TanStack Query for server state. Route modules load lazily. Shared components
+provide dialogs, pagination, status, feedback, and loading/empty/error states.
+Recharts consumes dashboard API data. There are no operational frontend fixtures.
 
-### IBGE identifier assumption
+Vite proxies local development traffic. The production build is static and
+origin-relative, so the same bundle works behind Nginx without embedding a host.
 
-Phase 2 validates municipality codes structurally as seven digits beginning with
-`42`, the Santa Catarina state prefix. It does not yet prove that a code exists in
-the official IBGE catalogue; catalogue reconciliation belongs to a future data
-or persistence phase.
+## Reference data and reproducibility
 
-### Dependency policy
+The IBGE maintenance command supports `remote` and `bundled` sources. The bundled
+JSON is a validated 295-row snapshot used for deterministic/offline startup. The
+remote mode explicitly refreshes from the public Localidades API and applies the
+same validation before an idempotent upsert. Ordinary application requests never
+depend on the external service.
 
-Only dependencies needed by the active phase are installed. Pandas, spreadsheet
-processing, authentication, and frontend dependencies remain out of scope through
-Phase 3.
+## Deployment topology and CI
 
-## Security boundary
+Compose startup orders database health, migration/reference/seed work, API health,
+then frontend health. Configuration comes from environment variables; production
+mode rejects short or repository-style development JWT secrets.
 
-The repository may contain only public, officially available, or synthetic data.
-Secrets and private source files must remain outside Git. Current health output
-contains no environment or infrastructure details.
+GitHub Actions has independent backend and frontend gates followed by an isolated
+end-to-end job. Each PostgreSQL job starts empty. CI applies migrations, imports
+the bundled catalogue, seeds synthetic data, creates masked ephemeral users,
+starts the API/Vite processes, and runs Chromium journeys.
+
+## Deliberate limitations
+
+The modular monolith avoids premature distributed-system costs. Process-local
+rate limiting is sufficient only for a single API instance. Browser token storage
+and the absence of hosted observability/TLS/backups are documented deployment
+gaps rather than hidden production claims.
