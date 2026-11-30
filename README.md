@@ -46,6 +46,18 @@ flowchart LR
 See [architecture](docs/ARCHITECTURE.md), [technical decisions](docs/DECISIONS.md),
 and the [data dictionary](docs/DATA_DICTIONARY.md) for the complete model.
 
+```mermaid
+erDiagram
+    MUNICIPALITIES ||--o{ AGREEMENTS : receives
+    AGENCIES ||--o{ AGREEMENTS : grants
+    AGREEMENTS ||--o{ TRANSFERS : contains
+    AGREEMENTS ||--o{ AMENDMENTS : changes
+    FILE_IMPORTS ||--o{ IMPORT_ROWS : stages
+    FILE_IMPORTS ||--o{ IMPORT_ERRORS : reports
+    ACCESS_ROLES ||--o{ USERS : authorizes
+    USERS o|--o{ AUDIT_EVENTS : performs
+```
+
 ## Quick start with Docker
 
 Requirements: Docker Desktop with Compose v2.
@@ -100,6 +112,28 @@ npm run dev
 Vite serves <http://127.0.0.1:5173> and proxies requests to the API. Detailed
 instructions are in the [backend](backend/README.md) and [frontend](frontend/README.md) guides.
 
+## API example
+
+After creating a local user, authenticate and query the official catalogue:
+
+```powershell
+$credentials = @{
+  email = "admin.local@municipaldata.invalid"
+  password = Read-Host "Local password"
+} | ConvertTo-Json
+
+$session = Invoke-RestMethod -Method Post `
+  -Uri "http://127.0.0.1:8000/api/v1/auth/login" `
+  -ContentType "application/json" -Body $credentials
+
+$headers = @{ Authorization = "Bearer $($session.access_token)" }
+Invoke-RestMethod `
+  -Uri "http://127.0.0.1:8000/api/v1/municipalities?search=Florianopolis&limit=10" `
+  -Headers $headers
+```
+
+The complete interactive contract is available in Swagger UI at `/docs`.
+
 ## Data import
 
 The samples contain only synthetic records and intentionally exercise valid,
@@ -141,7 +175,7 @@ $env:E2E_VIEWER_PASSWORD = "<local synthetic password>"
 npm run test:e2e
 ```
 
-The final checkpoint passed 60 backend tests, 4 frontend tests, and 6 Chromium
+The final checkpoint passed 60 backend tests, 4 frontend tests, and 7 Chromium
 full-stack journeys. Docker builds, health, proxied login, CSP, package builds,
 format/lint checks, and dependency audits were also verified. See
 [testing](docs/TESTING.md) for exact evidence.
@@ -157,6 +191,10 @@ store before horizontal scaling.
 The repository is prepared for publication, but no push, remote resource, or
 public deployment was performed. See [security](docs/SECURITY.md) and the
 [execution state](docs/EXECUTION_STATE.md).
+
+For portfolio preparation, use the [interview guide](docs/INTERVIEW_GUIDE.md),
+the [.NET-to-Python study guide](docs/STUDY_GUIDE.md), and the
+[final technical audit](docs/TECHNICAL_AUDIT.md).
 
 ## Repository map
 

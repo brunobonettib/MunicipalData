@@ -38,6 +38,8 @@ $env:E2E_ANALYST_EMAIL = "analyst.e2e@municipaldata.invalid"
 $env:E2E_ANALYST_PASSWORD = "<synthetic local password>"
 $env:E2E_VIEWER_EMAIL = "viewer.e2e@municipaldata.invalid"
 $env:E2E_VIEWER_PASSWORD = "<synthetic local password>"
+$env:E2E_ADMIN_EMAIL = "admin.e2e@municipaldata.invalid"
+$env:E2E_ADMIN_PASSWORD = "<synthetic local password>"
 $env:E2E_BASE_URL = "http://127.0.0.1:8080"
 npm run test:e2e
 ```
@@ -45,7 +47,7 @@ npm run test:e2e
 Set `CAPTURE_SCREENSHOTS=1` to refresh the two portfolio captures in
 `../docs/screenshots/`. The suite uses unique synthetic identifiers and covers
 login, municipality lookup, reports, financial creation, imports, idempotency,
-RBAC, and mobile navigation.
+RBAC, ADMIN user/audit operations, logout revocation, and mobile navigation.
 
 ## Production image
 

@@ -18,7 +18,8 @@ portfolio documentation.
 - Backend: `60 passed` on Python 3.13.18 with real PostgreSQL integration.
 - Ruff lint/format passed; wheel and source distribution built.
 - Frontend: ESLint passed; `4 passed` with Vitest; production build passed.
-- End to end: `6 passed` in Chromium against the containerized full stack.
+- End to end: `7 passed` in Chromium against the containerized full stack,
+  including ADMIN user/audit and server-side logout revocation.
 - `pip-audit` and `npm audit --audit-level=high` reported no known vulnerabilities.
 - Backend/frontend images built; database, API, and web services became healthy.
 - `/`, proxied `/ready`, authentication, and the CSP header were verified via Nginx.
@@ -32,6 +33,8 @@ portfolio documentation.
 - Expanded production JWT-secret rejection for short and local/default secrets.
 - Removed a redundant Nginx user directive in the non-root image.
 - Bundled official reference data so ordinary startup is independent of IBGE uptime.
+- Replaced per-row promotion lookups with batched municipality, agency, and
+  agreement-key queries.
 
 ## Known limitations
 

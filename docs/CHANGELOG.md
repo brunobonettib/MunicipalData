@@ -13,9 +13,11 @@ All notable project changes are recorded here. Dates use ISO 8601.
   synthetic seed, health checks, private network, and persistent PostgreSQL volume.
 - Nginx SPA routing, API proxy, compression, caching, and security headers.
 - GitHub Actions backend, frontend, PostgreSQL, package, audit, and Chromium jobs.
-- Six Playwright full-stack tests covering ten principal user/security journeys.
+- Seven Playwright full-stack tests covering analyst, viewer, admin, audit,
+  revocation, data, financial, report, and responsive journeys.
 - Generated and visually inspected desktop and mobile portfolio screenshots.
 - Complete delivery, architecture, testing, security, and reproducibility docs.
+- Interview preparation, chronological .NET-to-Python study, and final audit guides.
 
 ### Changed
 
@@ -24,10 +26,11 @@ All notable project changes are recorded here. Dates use ISO 8601.
 - Scoped integration test data/counts so tests coexist with a populated developer database.
 - Restricted Vitest discovery to frontend component tests.
 - Updated root and package readmes for full-stack Docker and local workflows.
+- Batched import-promotion lookups to remove municipality/agency/agreement N+1 queries.
 
 ### Verified
 
-- 60 backend tests, 4 frontend tests, and 6 Chromium journeys passed.
+- 60 backend tests, 4 frontend tests, and 7 Chromium journeys passed.
 - Ruff, ESLint, TypeScript/Vite build, Python package build, and npm audit passed.
 - Both images built and all three Compose services reached healthy status.
 - Nginx proxying, login, readiness, CSP, official catalogue load, and demo seed passed.

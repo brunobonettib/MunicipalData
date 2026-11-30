@@ -32,7 +32,7 @@ Frontend:
 
 Full stack:
 
-- `npm run test:e2e` — 6 Chromium tests passed against Compose.
+- `npm run test:e2e` — 7 Chromium tests passed against Compose.
 - `docker compose config --quiet` — passed.
 - `docker compose build` — both application images built.
 - `docker compose up -d` — all three services became healthy.
@@ -44,7 +44,8 @@ Full stack:
 The Playwright suite uses unique synthetic identifiers and environment-only
 passwords. It verifies login/dashboard, municipality search/detail, reports,
 agreement and transfer creation, valid and inconsistent imports, SHA-256 replay,
-VIEWER restrictions in UI/API, and mobile navigation.
+VIEWER restrictions in UI/API, ADMIN user creation and audit visibility, logout
+with old-token `401`, and mobile navigation.
 
 Screenshots are generated only with `CAPTURE_SCREENSHOTS=1`. Trace, screenshot,
 and video artifacts are retained locally on failure.

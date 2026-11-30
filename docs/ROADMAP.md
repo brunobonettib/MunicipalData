@@ -46,11 +46,13 @@ Status legend: `[x]` complete, `[ ]` pending.
 - [x] Bundle the validated official IBGE snapshot for offline startup.
 - [x] Containerize the non-root API and frontend with integrated health checks.
 - [x] Add GitHub Actions for backend, frontend, PostgreSQL, audit, and Chromium E2E.
-- [x] Add six Playwright tests covering the principal full-stack and RBAC flows.
+- [x] Add seven Playwright tests covering analyst, viewer, admin, audit, logout,
+  responsive, import, and financial full-stack flows.
 - [x] Generate and inspect desktop/mobile screenshots from the live stack.
 - [x] Complete architecture, data, security, usage, test, and delivery docs.
 - [x] Perform final review and correct isolation and production-secret gaps.
 - [x] Prepare for publication without pushing or creating remote resources.
+- [x] Add interview, chronological .NET-to-Python study, and technical audit guides.
 
 ## Future evolution (outside the approved phases)
 

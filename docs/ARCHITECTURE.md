@@ -93,7 +93,8 @@ used for persistence and audit events.
 7. Normalized rows, issues, counters, and metadata commit atomically; raw bytes are
    never retained.
 8. An explicit promotion resolves official municipalities and idempotently creates
-   financial records linked to the import.
+   financial records linked to the import. Reference rows and existing business
+   keys are loaded in batches to avoid per-row query growth.
 
 ## Financial rules
 
