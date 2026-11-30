@@ -4,17 +4,17 @@ Last updated: 2026-11-28
 
 ## Current phase
 
-Phase 8 — frontend: starting.
+Phase 9 — professional delivery: starting.
 
 ## Last completed task
 
-Completed and validated authentication, revocable JWT access, Argon2id password
-hashing, RBAC, audit events, restrictive CORS, structured logs, and login limits.
+Completed and validated the responsive React administration interface, all
+required operational pages, protected navigation, and real API integration.
 
 ## Next task
 
-Create the React/TypeScript interface, protected navigation, complete operational
-pages, accessible responsive design, and real API integration.
+Containerize backend/frontend, integrate Compose, add CI and Playwright journeys,
+then complete reproducibility and portfolio documentation.
 
 ## Implemented functionality
 
@@ -35,6 +35,11 @@ pages, accessible responsive design, and real API integration.
 - Persistent ADMIN, ANALYST, and VIEWER profiles and user administration.
 - Expiring/revocable JWTs, Argon2id hashes, authorization dependencies, and logout.
 - Audit trail, request IDs, structured HTTP logs, restricted CORS, and login limit.
+- React/TypeScript/Vite/Tailwind interface with responsive navigation and branding.
+- Seventeen operational views covering domain workflows, imports, reports, users,
+  audit, configuration, and complete loading/error/empty states.
+- Real API queries/mutations, token lifecycle, accessible dialogs, charts, CSV
+  downloads, and route-level code splitting.
 
 ## Tests executed
 
@@ -44,6 +49,10 @@ pages, accessible responsive design, and real API integration.
   consolidated metrics, and over-allocation rejection.
 - Security tests cover weak passwords, Argon2id, login failure, token revocation,
   role boundaries, CORS, rate limiting, and audit visibility.
+- Frontend: ESLint passed, 4 Vitest tests passed, production TypeScript/Vite build
+  passed, npm audit reported zero vulnerabilities.
+- Vite proxy login and dashboard request succeeded against the live FastAPI API:
+  295 municipalities and 20 seeded agreements returned.
 - Ruff lint and formatting: passed.
 - Python package build: passed.
 - Migration upgrade/downgrade/re-upgrade: passed on an isolated test database.
@@ -64,6 +73,9 @@ pages, accessible responsive design, and real API integration.
   20 agreements, 40 transfers, and 5 amendments.
 - Login rate limiting is process-local in the demonstration deployment; a shared
   store is required before horizontally scaling the API.
+- The in-product browser preview host was unavailable, so phase 8 visual QA was
+  limited to live HTTP serving and automated DOM/build checks. Phase 9 will use
+  Playwright screenshots and journeys as the independent fallback.
 
 ## Pending decisions
 
@@ -75,6 +87,6 @@ pages, accessible responsive design, and real API integration.
 
 ## Overall state
 
-Phases 1–7 are validated. The backend is persisted, financially consistent,
-authenticated, authorized, and audited; frontend and final delivery remain in
-progress.
+Phases 1–8 are validated. The full-stack application is functional through local
+development servers; container delivery, CI, end-to-end validation, and final
+documentation remain in progress.

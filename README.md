@@ -17,6 +17,7 @@ unit and integration tests.
 ```text
 MunicipalData/
 ├── backend/              # FastAPI application and automated tests
+├── frontend/             # React administration application and tests
 ├── docs/                 # Architecture, data, security, testing, and progress
 ├── docker-compose.yml    # Local PostgreSQL infrastructure
 ├── .env.example          # Documented local configuration contract
@@ -24,4 +25,5 @@ MunicipalData/
 └── .gitignore            # Files that must not be versioned
 ```
 
-See [`backend/README.md`](backend/README.md) for local setup and execution.
+See [`backend/README.md`](backend/README.md) and
+[`frontend/README.md`](frontend/README.md) for local setup and execution.

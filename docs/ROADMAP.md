@@ -57,8 +57,8 @@ Status legend: `[x]` complete, `[ ]` pending.
 
 ## Phase 8 — Frontend
 
-- [ ] Create the React, TypeScript, Vite, and Tailwind application.
-- [ ] Implement administrative workflows and dashboards.
+- [x] Create the React, TypeScript, Vite, and Tailwind application.
+- [x] Implement administrative workflows and dashboards.
 
 ## Phase 9 — Professional delivery
 

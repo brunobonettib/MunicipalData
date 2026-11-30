@@ -21,6 +21,12 @@ Validated on 2026-11-27 with Python 3.13.18:
   failure-audit, financial integrity, filters, history, and reporting tests.
 - Authentication coverage validates Argon2id, failed login audit, login/logout,
   token revocation, role boundaries, weak passwords, CORS, and rate limiting.
+- `npm run lint`: passed with ESLint 10 and TypeScript rules.
+- `npm test`: 4 Vitest tests passed for protected navigation, login/token storage,
+  domain status translation, and Brazilian monetary presentation.
+- `npm run build`: TypeScript and Vite production build passed with lazy route
+  chunks.
+- `npm audit --audit-level=high`: zero known vulnerabilities reported.
 - `uv run ruff check .`: passed.
 - `uv run ruff format --check .`: passed.
 - `uv build`: source distribution and wheel built successfully.

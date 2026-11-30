@@ -46,6 +46,14 @@ All notable project changes are recorded here. Dates use ISO 8601.
 - User administration and filtered audit-event APIs.
 - Structured request logs, request IDs, restrictive CORS, and login rate limiting.
 - Safe interactive command for local user creation and password rotation.
+- Responsive React/TypeScript/Vite administration interface with MunicipalData
+  visual identity and permission-aware navigation.
+- Executive dashboard with live indicators and Recharts visualizations.
+- Operational pages for municipalities, agencies, agreements, transfers,
+  amendments, imports, reports, users, audit, and settings.
+- Accessible Radix dialogs, complete forms, pagination, filters, loading/error/
+  empty states, CSV downloads, and route-level code splitting.
+- Vitest authentication/presentation tests and zero-vulnerability npm audit.
 
 ### Changed
 

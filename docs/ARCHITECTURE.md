@@ -146,6 +146,20 @@ audit history. Successful mutations and login outcomes create audit records.
 Request middleware adds a request ID and emits JSON-structured metadata without
 request bodies, credentials, or tokens.
 
+### Frontend application
+
+The React single-page application is a separate Vite build. An authentication
+provider owns the in-browser access token lifecycle; TanStack Query owns remote
+server state and invalidation. Routes are loaded lazily, the protected layout is
+shared, and ADMIN-only pages are guarded in navigation while the backend remains
+the authorization authority.
+
+Tailwind utilities and a small application stylesheet implement the MunicipalData
+design language. Radix Dialog supplies accessible modal behavior, Recharts renders
+API-backed indicators, and reusable state components cover loading, empty, error,
+feedback, status, and pagination behavior. Vite proxies local API traffic without
+embedding backend URLs in components.
+
 ### Consistent expected errors
 
 Application, validation, and framework HTTP errors use the same `code` and

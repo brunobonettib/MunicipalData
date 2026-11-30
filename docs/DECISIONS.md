@@ -121,3 +121,19 @@ provided outside the repository in production.
 ADMIN, ANALYST, and VIEWER are seeded by migration and enforced through FastAPI
 dependencies. Frontend visibility is only a usability aid and never the security
 boundary. Ordinary financial deletion is unavailable, preserving auditability.
+
+## D-015 — Server state belongs to TanStack Query
+
+**Status:** Accepted
+
+Operational data is never duplicated as frontend fixtures. TanStack Query loads,
+caches, and invalidates API state; React context is limited to authentication.
+Route modules are lazy-loaded to keep the initial administration shell smaller.
+
+## D-016 — Local-only Sites workflow
+
+**Status:** Accepted
+
+The Sites skill was applied in local-only mode because publication is explicitly
+prohibited. No Site was registered or deployed. Vite remains the source of truth
+and Phase 9 packages the same build in Docker.
