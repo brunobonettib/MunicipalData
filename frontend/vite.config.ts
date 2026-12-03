@@ -7,15 +7,15 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      "/api": "http://127.0.0.1:8000",
-      "/health": "http://127.0.0.1:8000",
-      "/ready": "http://127.0.0.1:8000"
-    }
+      "/api": process.env.VITE_PROXY_TARGET ?? "http://127.0.0.1:8000",
+      "/health": process.env.VITE_PROXY_TARGET ?? "http://127.0.0.1:8000",
+      "/ready": process.env.VITE_PROXY_TARGET ?? "http://127.0.0.1:8000",
+    },
   },
   test: {
     environment: "jsdom",
     setupFiles: "./src/test/setup.ts",
     include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
-    css: true
-  }
+    css: true,
+  },
 });

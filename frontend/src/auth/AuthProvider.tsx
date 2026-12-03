@@ -1,6 +1,13 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { api, getAccessToken, setAccessToken } from "../lib/api";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+import { api } from "../lib/api";
 import type { User } from "../lib/types";
 
 interface AuthContextValue {
@@ -14,38 +21,46 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(() => Boolean(getAccessToken()));
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!getAccessToken()) return;
     api<User>("/api/v1/auth/me")
       .then(setUser)
-      .catch(() => setAccessToken(null))
+      .catch(() => setUser(null))
       .finally(() => setLoading(false));
   }, []);
 
   useEffect(() => {
     const unauthorized = () => setUser(null);
     window.addEventListener("municipaldata:unauthorized", unauthorized);
-    return () => window.removeEventListener("municipaldata:unauthorized", unauthorized);
+    return () =>
+      window.removeEventListener("municipaldata:unauthorized", unauthorized);
   }, []);
 
-  const value = useMemo<AuthContextValue>(() => ({
-    user,
-    loading,
-    async login(email, password) {
-      const token = await api<{ access_token: string }>("/api/v1/auth/login", {
-        method: "POST", body: JSON.stringify({ email, password })
-      });
-      setAccessToken(token.access_token);
-      setUser(await api<User>("/api/v1/auth/me"));
-    },
-    async logout() {
-      try { await api<void>("/api/v1/auth/logout", { method: "POST" }); } finally {
-        setAccessToken(null); setUser(null);
-      }
-    }
-  }), [user, loading]);
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      user,
+      loading,
+      async login(email, password) {
+        const session = await api<{ user: User }>(
+          "/api/v1/auth/browser/login",
+          {
+            method: "POST",
+            body: JSON.stringify({ email, password }),
+          },
+        );
+        setUser(session.user);
+      },
+      async logout() {
+        try {
+          await api<void>("/api/v1/auth/logout", { method: "POST" });
+        } finally {
+          setUser(null);
+        }
+      },
+    }),
+    [user, loading],
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
