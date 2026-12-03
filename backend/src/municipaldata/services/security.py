@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
+from hashlib import sha256
+from hmac import compare_digest
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -47,7 +49,9 @@ class SecurityService:
         self._session.flush()
         return user
 
-    def create_token(self, user: UserRecord) -> tuple[str, int]:
+    def create_token(
+        self, user: UserRecord, *, csrf_token: str | None = None
+    ) -> tuple[str, int]:
         now = datetime.now(UTC)
         seconds = self._settings.jwt_access_minutes * 60
         payload = {
@@ -58,6 +62,8 @@ class SecurityService:
             "exp": now + timedelta(seconds=seconds),
             "jti": str(uuid4()),
         }
+        if csrf_token is not None:
+            payload["csrf"] = sha256(csrf_token.encode("utf-8")).hexdigest()
         token = jwt.encode(
             payload,
             self._settings.jwt_secret,
@@ -65,7 +71,9 @@ class SecurityService:
         )
         return token, seconds
 
-    def user_from_token(self, token: str) -> UserRecord:
+    def user_from_token(
+        self, token: str, *, expected_csrf_token: str | None = None
+    ) -> UserRecord:
         try:
             payload = jwt.decode(
                 token,
@@ -75,6 +83,12 @@ class SecurityService:
             )
             user_id = UUID(payload["sub"])
             token_version = int(payload["ver"])
+            if expected_csrf_token is not None:
+                expected_hash = sha256(expected_csrf_token.encode("utf-8")).hexdigest()
+                if not compare_digest(str(payload.get("csrf", "")), expected_hash):
+                    raise AuthenticationError(
+                        "The browser session CSRF token is invalid."
+                    )
         except (InvalidTokenError, KeyError, TypeError, ValueError) as error:
             raise AuthenticationError() from error
         user = self._session.scalar(
@@ -147,6 +161,31 @@ class SecurityService:
 
     def update_user(self, user_id: UUID, changes: dict[str, Any]) -> UserRecord:
         user = self.get_user(user_id)
+        if {"role", "active"} & changes.keys():
+            active_admins = list(
+                self._session.scalars(
+                    select(UserRecord)
+                    .join(UserRecord.role)
+                    .where(
+                        AccessRoleRecord.code == "ADMIN",
+                        UserRecord.active.is_(True),
+                    )
+                    .order_by(UserRecord.id)
+                    .with_for_update()
+                    .execution_options(populate_existing=True)
+                )
+            )
+            self._session.refresh(user, attribute_names=["active", "role_id"])
+            removes_active_admin = user.id in {
+                admin.id for admin in active_admins
+            } and (
+                changes.get("active") is False
+                or ("role" in changes and changes["role"] != "ADMIN")
+            )
+            if removes_active_admin and len(active_admins) <= 1:
+                raise ResourceConflictError(
+                    "user", "The final active administrator cannot be removed."
+                )
         if "role" in changes:
             user.role_id = self._get_role(changes.pop("role")).id
         if "password" in changes:

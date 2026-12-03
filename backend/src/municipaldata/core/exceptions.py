@@ -130,6 +130,15 @@ class AuthorizationError(ApplicationError):
         )
 
 
+class CsrfValidationError(ApplicationError):
+    def __init__(self) -> None:
+        super().__init__(
+            code="csrf_validation_failed",
+            message="A valid CSRF token is required for this browser request.",
+            status_code=status.HTTP_403_FORBIDDEN,
+        )
+
+
 class RateLimitError(ApplicationError):
     def __init__(self) -> None:
         super().__init__(

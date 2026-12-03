@@ -5,7 +5,11 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Query, Response, UploadFile, status
 
-from municipaldata.api.dependencies import get_file_import_service, require_roles
+from municipaldata.api.dependencies import (
+    MutationAuditorDependency,
+    get_file_import_service,
+    require_roles,
+)
 from municipaldata.core.config import get_settings
 from municipaldata.etl.reporting import build_issues_csv
 from municipaldata.schemas.error import ErrorResponse
@@ -50,6 +54,7 @@ def _response(record: object, *, replay: bool = False) -> FileImportResponse:
 )
 async def create_file_import(
     service: FileImportServiceDependency,
+    auditor: MutationAuditorDependency,
     response: Response,
     file: Annotated[UploadFile, File(description="CSV or XLSX agreement file")],
 ) -> FileImportResponse:
@@ -61,6 +66,12 @@ async def create_file_import(
     )
     if replay:
         response.status_code = status.HTTP_200_OK
+    auditor.record(
+        "IMPORT_REPLAYED" if replay else "IMPORT_CREATED",
+        "file_import",
+        str(record.id),
+        details={"status": record.status},
+    )
     return _response(record, replay=replay)
 
 
@@ -166,8 +177,15 @@ def download_import_report(
 def promote_file_import(
     import_id: UUID,
     service: FileImportServiceDependency,
+    auditor: MutationAuditorDependency,
 ) -> ImportPromotionResponse:
     created, existing = service.promote(import_id)
+    auditor.record(
+        "IMPORT_PROMOTED",
+        "file_import",
+        str(import_id),
+        details={"created_agreements": created, "existing_agreements": existing},
+    )
     return ImportPromotionResponse(
         import_id=import_id,
         created_agreements=created,

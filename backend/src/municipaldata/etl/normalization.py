@@ -3,9 +3,11 @@
 import re
 import unicodedata
 from datetime import date, datetime
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, DecimalException, InvalidOperation
 from math import isnan
 from typing import Final
+
+from municipaldata.core.domain_limits import MONEY_MAX, MONEY_QUANTUM
 
 COLUMN_ALIASES: Final[dict[str, str]] = {
     "id_externo": "external_id",
@@ -83,19 +85,25 @@ def canonical_column(value: object) -> str:
     return COLUMN_ALIASES.get(normalized, normalized)
 
 
-def normalize_text(value: object, *, field: str) -> str:
+def normalize_text(value: object, *, field: str, max_length: int | None = None) -> str:
     if _is_missing(value):
         raise ValueError(f"{field} is required.")
     normalized = " ".join(str(value).split())
     if not normalized:
         raise ValueError(f"{field} is required.")
+    if max_length is not None and len(normalized) > max_length:
+        raise ValueError(f"{field} exceeds the {max_length} character limit.")
     return normalized
 
 
-def normalize_optional_text(value: object) -> str | None:
+def normalize_optional_text(
+    value: object, *, field: str = "value", max_length: int | None = None
+) -> str | None:
     if _is_missing(value):
         return None
     normalized = " ".join(str(value).split())
+    if max_length is not None and len(normalized) > max_length:
+        raise ValueError(f"{field} exceeds the {max_length} character limit.")
     return normalized or None
 
 
@@ -120,9 +128,13 @@ def parse_brazilian_money(value: object) -> Decimal:
     if isinstance(value, float):
         raise ValueError("Floating-point money input is not accepted.")
     if isinstance(value, Decimal):
+        if value.as_tuple().exponent > 0:
+            raise ValueError("Scientific-notation money input is not accepted.")
         amount = value
     else:
         text = normalize_text(value, field="total_amount")
+        if "e" in text.casefold():
+            raise ValueError("Scientific-notation money input is not accepted.")
         text = text.replace("\u00a0", "").replace(" ", "").replace("R$", "")
         negative_parentheses = text.startswith("(") and text.endswith(")")
         if negative_parentheses:
@@ -147,7 +159,17 @@ def parse_brazilian_money(value: object) -> Decimal:
         raise ValueError("Monetary value must be finite.")
     if amount < 0:
         raise ValueError("Monetary value cannot be negative.")
-    return amount.quantize(Decimal("0.01"))
+    if amount > MONEY_MAX:
+        raise ValueError("Monetary value exceeds NUMERIC(16,2).")
+    try:
+        quantized = amount.quantize(MONEY_QUANTUM)
+    except DecimalException as error:
+        raise ValueError("Monetary value exceeds NUMERIC(16,2).") from error
+    if amount != quantized:
+        raise ValueError("Monetary value cannot have more than two decimal places.")
+    if quantized > MONEY_MAX:
+        raise ValueError("Monetary value exceeds NUMERIC(16,2).")
+    return quantized
 
 
 def parse_date(value: object) -> date:

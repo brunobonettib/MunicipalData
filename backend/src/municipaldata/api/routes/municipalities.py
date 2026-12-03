@@ -4,7 +4,11 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Path, Query, Response, status
 
-from municipaldata.api.dependencies import get_municipality_service, require_roles
+from municipaldata.api.dependencies import (
+    MutationAuditorDependency,
+    get_municipality_service,
+    require_roles,
+)
 from municipaldata.schemas.error import ErrorResponse
 from municipaldata.schemas.municipality import (
     MunicipalityCreate,
@@ -48,6 +52,7 @@ IbgeCodePath = Annotated[
 def create_municipality(
     payload: MunicipalityCreate,
     service: MunicipalityServiceDependency,
+    auditor: MutationAuditorDependency,
 ) -> MunicipalityResponse:
     municipality = service.create(
         ibge_code=payload.ibge_code,
@@ -55,6 +60,7 @@ def create_municipality(
         region=payload.region,
         population=payload.population,
     )
+    auditor.record("MUNICIPALITY_CREATED", "municipality", str(municipality.id))
     return MunicipalityResponse.model_validate(municipality)
 
 
@@ -125,10 +131,18 @@ def update_municipality(
     ibge_code: IbgeCodePath,
     payload: MunicipalityUpdate,
     service: MunicipalityServiceDependency,
+    auditor: MutationAuditorDependency,
 ) -> MunicipalityResponse:
+    changes = payload.model_dump(exclude_unset=True)
     municipality = service.update(
         ibge_code,
-        changes=payload.model_dump(exclude_unset=True),
+        changes=changes,
+    )
+    auditor.record(
+        "MUNICIPALITY_UPDATED",
+        "municipality",
+        str(municipality.id),
+        details={"changed_fields": sorted(changes)},
     )
     return MunicipalityResponse.model_validate(municipality)
 
@@ -146,6 +160,9 @@ def update_municipality(
 def delete_municipality(
     ibge_code: IbgeCodePath,
     service: MunicipalityServiceDependency,
+    auditor: MutationAuditorDependency,
 ) -> Response:
+    municipality = service.get_by_ibge_code(ibge_code)
     service.delete(ibge_code)
+    auditor.record("MUNICIPALITY_DELETED", "municipality", str(municipality.id))
     return Response(status_code=status.HTTP_204_NO_CONTENT)

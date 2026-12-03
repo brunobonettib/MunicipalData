@@ -1,5 +1,6 @@
 """Authentication, user administration, and audit routes."""
 
+from secrets import token_urlsafe
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -7,12 +8,14 @@ from fastapi import APIRouter, Depends, Query, Request, Response, status
 from sqlalchemy import select
 
 from municipaldata.api.dependencies import (
+    AuditServiceDependency,
     CurrentUser,
     DatabaseSession,
+    MutationAuditorDependency,
     SecurityServiceDependency,
-    get_audit_service,
     require_roles,
 )
+from municipaldata.core.client_ip import resolve_client_ip
 from municipaldata.core.config import get_settings
 from municipaldata.core.exceptions import AuthenticationError
 from municipaldata.core.rate_limit import LoginRateLimiter
@@ -21,6 +24,7 @@ from municipaldata.schemas.error import ErrorResponse
 from municipaldata.schemas.security import (
     AuditEventListResponse,
     AuditEventResponse,
+    BrowserSessionResponse,
     LoginRequest,
     RoleResponse,
     TokenResponse,
@@ -29,16 +33,15 @@ from municipaldata.schemas.security import (
     UserResponse,
     UserUpdate,
 )
-from municipaldata.services.security import AuditService
 
 router = APIRouter(tags=["Security"])
 settings = get_settings()
 login_limiter = LoginRateLimiter(
     max_attempts=settings.login_max_attempts,
     window_seconds=settings.login_window_seconds,
+    max_tracked_keys=settings.login_max_tracked_keys,
 )
 AdminUser = Annotated[UserRecord, Depends(require_roles("ADMIN"))]
-AuditServiceDependency = Annotated[AuditService, Depends(get_audit_service)]
 AUTH_ERRORS = {
     status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse},
     status.HTTP_403_FORBIDDEN: {"model": ErrorResponse},
@@ -67,9 +70,8 @@ def login(
     audit: AuditServiceDependency,
     session: DatabaseSession,
 ) -> TokenResponse:
-    client_ip = request.client.host if request.client else "unknown"
-    limiter_key = f"{client_ip}:{payload.email}"
-    login_limiter.check(limiter_key)
+    client_ip = resolve_client_ip(request, settings.trusted_proxy_network_list)
+    login_limiter.check(client_ip, payload.email)
     try:
         user = service.authenticate(payload.email, payload.password)
     except AuthenticationError:
@@ -82,7 +84,7 @@ def login(
         )
         session.commit()
         raise
-    login_limiter.reset(limiter_key)
+    login_limiter.reset_after_success(client_ip, payload.email)
     request.state.user = user
     token, seconds = service.create_token(user)
     audit.record(
@@ -95,6 +97,66 @@ def login(
     return TokenResponse(access_token=token, expires_in=seconds)
 
 
+@router.post(
+    "/auth/browser/login",
+    response_model=BrowserSessionResponse,
+    responses=AUTH_ERRORS,
+)
+def browser_login(
+    payload: LoginRequest,
+    request: Request,
+    response: Response,
+    service: SecurityServiceDependency,
+    audit: AuditServiceDependency,
+    session: DatabaseSession,
+) -> BrowserSessionResponse:
+    client_ip = resolve_client_ip(request, settings.trusted_proxy_network_list)
+    login_limiter.check(client_ip, payload.email)
+    try:
+        user = service.authenticate(payload.email, payload.password)
+    except AuthenticationError:
+        audit.record(
+            actor_user_id=None,
+            action="AUTH_LOGIN_FAILED",
+            resource_type="auth",
+            ip_address=client_ip,
+            details={"email": payload.email, "channel": "browser"},
+        )
+        session.commit()
+        raise
+    login_limiter.reset_after_success(client_ip, payload.email)
+    csrf_token = token_urlsafe(32)
+    token, seconds = service.create_token(user, csrf_token=csrf_token)
+    response.set_cookie(
+        settings.browser_session_cookie,
+        token,
+        max_age=seconds,
+        httponly=True,
+        secure=settings.browser_cookie_secure,
+        samesite="lax",
+        path="/",
+    )
+    response.set_cookie(
+        settings.browser_csrf_cookie,
+        csrf_token,
+        max_age=seconds,
+        httponly=False,
+        secure=settings.browser_cookie_secure,
+        samesite="lax",
+        path="/",
+    )
+    request.state.user = user
+    audit.record(
+        actor_user_id=user.id,
+        action="AUTH_LOGIN_SUCCEEDED",
+        resource_type="auth",
+        resource_id=str(user.id),
+        ip_address=client_ip,
+        details={"channel": "browser"},
+    )
+    return BrowserSessionResponse(user=user_response(user))
+
+
 @router.get("/auth/me", response_model=UserResponse, responses=AUTH_ERRORS)
 def current_user(user: CurrentUser) -> UserResponse:
     return user_response(user)
@@ -103,9 +165,17 @@ def current_user(user: CurrentUser) -> UserResponse:
 @router.post(
     "/auth/logout", status_code=status.HTTP_204_NO_CONTENT, responses=AUTH_ERRORS
 )
-def logout(user: CurrentUser, service: SecurityServiceDependency) -> Response:
+def logout(
+    user: CurrentUser,
+    service: SecurityServiceDependency,
+    auditor: MutationAuditorDependency,
+) -> Response:
     service.logout(user)
-    return Response(status_code=status.HTTP_204_NO_CONTENT)
+    auditor.record("AUTH_LOGOUT", "user", str(user.id))
+    response = Response(status_code=status.HTTP_204_NO_CONTENT)
+    response.delete_cookie(settings.browser_session_cookie, path="/")
+    response.delete_cookie(settings.browser_csrf_cookie, path="/")
+    return response
 
 
 @router.post(
@@ -118,8 +188,13 @@ def create_user(
     payload: UserCreate,
     service: SecurityServiceDependency,
     _admin: AdminUser,
+    auditor: MutationAuditorDependency,
 ) -> UserResponse:
-    return user_response(service.create_user(**payload.model_dump()))
+    user = service.create_user(**payload.model_dump())
+    auditor.record(
+        "USER_CREATED", "user", str(user.id), details={"role": user.role.code}
+    )
+    return user_response(user)
 
 
 @router.get("/users", response_model=UserListResponse, responses=AUTH_ERRORS)
@@ -163,12 +238,17 @@ def update_user(
     payload: UserUpdate,
     service: SecurityServiceDependency,
     _admin: AdminUser,
+    auditor: MutationAuditorDependency,
 ) -> UserResponse:
-    return user_response(
-        service.update_user(
-            user_id, payload.model_dump(exclude_unset=True, exclude_none=True)
-        )
+    changes = payload.model_dump(exclude_unset=True, exclude_none=True)
+    user = service.update_user(user_id, changes)
+    auditor.record(
+        "USER_UPDATED",
+        "user",
+        str(user.id),
+        details={"changed_fields": sorted(changes)},
     )
+    return user_response(user)
 
 
 @router.get(

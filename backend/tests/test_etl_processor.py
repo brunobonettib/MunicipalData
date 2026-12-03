@@ -1,6 +1,8 @@
 """Tests for CSV and XLSX extraction and classification."""
 
+from io import BytesIO
 from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile
 
 import pytest
 from openpyxl import Workbook
@@ -107,6 +109,30 @@ def test_reader_rejects_unsupported_extension(tmp_path: Path) -> None:
 
     with pytest.raises(TabularReadError, match="Only CSV and XLSX"):
         AgreementFileProcessor().process(path)
+
+
+def test_processor_reports_persistence_length_violation_by_row(tmp_path: Path) -> None:
+    path = tmp_path / "long-agency.csv"
+    row = VALID_ROW.copy()
+    row[3] = "A" * 201
+    _write_csv(path, [row])
+
+    result = AgreementFileProcessor().process(path)
+
+    assert result.valid_count == 0
+    assert result.invalid_count == 1
+    issue = next(issue for issue in result.issues if issue.field == "agency")
+    assert issue.code == "invalid_agency"
+    assert "200 character limit" in issue.message
+
+
+def test_xlsx_reader_rejects_controlled_compression_amplification() -> None:
+    buffer = BytesIO()
+    with ZipFile(buffer, "w", ZIP_DEFLATED) as archive:
+        archive.writestr("xl/sharedStrings.xml", b"0" * (1024 * 1024))
+
+    with pytest.raises(TabularReadError, match="unsafe compression ratio"):
+        AgreementFileProcessor().process_content(buffer.getvalue(), "unsafe.xlsx")
 
 
 def test_committed_csv_and_xlsx_samples_have_matching_classification() -> None:

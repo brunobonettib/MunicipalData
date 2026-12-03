@@ -8,9 +8,10 @@ from decimal import Decimal
 from hashlib import sha256
 from pathlib import Path
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from municipaldata.core.exceptions import (
@@ -25,7 +26,11 @@ from municipaldata.database.models.file_import import (
     ImportErrorRecord,
     ImportRowRecord,
 )
-from municipaldata.database.models.financial import AgencyRecord, AgreementRecord
+from municipaldata.database.models.financial import (
+    AgencyRecord,
+    AgreementRecord,
+    utc_now,
+)
 from municipaldata.database.models.municipality import MunicipalityRecord
 from municipaldata.etl.contracts import NormalizedAgreement, ProcessingIssue
 from municipaldata.etl.processor import AgreementFileProcessor
@@ -61,6 +66,11 @@ class FileImportService:
             raise ImportFileTooLargeError(self._max_size_bytes)
 
         file_hash = sha256(content).hexdigest()
+        # The lock is owned by PostgreSQL and released with the transaction. It
+        # makes the unique file hash the idempotency key across processes.
+        self._session.execute(
+            select(func.pg_advisory_xact_lock(func.hashtextextended(file_hash, 0)))
+        )
         existing = self._session.scalar(
             select(FileImportRecord).where(FileImportRecord.file_hash == file_hash)
         )
@@ -202,7 +212,13 @@ class FileImportService:
 
     def promote(self, import_id: UUID) -> tuple[int, int]:
         """Idempotently promote accepted staging rows into financial records."""
-        import_record = self.get(import_id)
+        import_record = self._session.scalar(
+            select(FileImportRecord)
+            .where(FileImportRecord.id == import_id)
+            .with_for_update()
+        )
+        if import_record is None:
+            raise FileImportNotFoundError(str(import_id))
         if import_record.status == "failed":
             raise ResourceConflictError(
                 "file_import", "A failed import has no accepted rows to promote."
@@ -233,77 +249,72 @@ class FileImportService:
             )
 
         agency_names = {payload["agency"] for payload in payloads}
+        agency_values = []
+        timestamp = utc_now()
+        for agency_name in sorted(agency_names):
+            agency_hash = sha256(agency_name.encode("utf-8")).hexdigest()[:12]
+            agency_values.append(
+                {
+                    "id": uuid4(),
+                    "code": f"IMP-{agency_hash.upper()}",
+                    "name": agency_name,
+                    "acronym": None,
+                    "active": True,
+                    "synthetic": True,
+                    "created_at": timestamp,
+                    "updated_at": timestamp,
+                }
+            )
+        self._session.execute(
+            insert(AgencyRecord).values(agency_values).on_conflict_do_nothing()
+        )
         agencies = self._session.scalars(
             select(AgencyRecord).where(AgencyRecord.name.in_(agency_names))
         ).all()
         agencies_by_name = {agency.name: agency for agency in agencies}
-        for agency_name in sorted(agency_names - agencies_by_name.keys()):
-            agency_hash = sha256(agency_name.encode("utf-8")).hexdigest()[:12]
-            agency = AgencyRecord(
-                code=f"IMP-{agency_hash.upper()}",
-                name=agency_name,
-                acronym=None,
-                active=True,
-                synthetic=True,
+        if agencies_by_name.keys() != agency_names:
+            raise ResourceConflictError(
+                "file_import", "An agency code collision prevented promotion."
             )
-            self._session.add(agency)
-            agencies_by_name[agency_name] = agency
-        self._session.flush()
 
-        agency_ids = {agency.id for agency in agencies_by_name.values()}
-        municipality_ids = {
-            municipality.id for municipality in municipalities_by_code.values()
-        }
-        agreement_numbers = {payload["agreement_number"] for payload in payloads}
-        agreements = self._session.scalars(
-            select(AgreementRecord).where(
-                AgreementRecord.agency_id.in_(agency_ids),
-                AgreementRecord.municipality_id.in_(municipality_ids),
-                AgreementRecord.agreement_number.in_(agreement_numbers),
-            )
-        ).all()
-        agreement_keys = {
-            (
-                agreement.agency_id,
-                agreement.municipality_id,
-                agreement.agreement_number,
-            )
-            for agreement in agreements
-        }
-
-        created = 0
-        existing = 0
+        agreement_values = []
         for payload in payloads:
             municipality = municipalities_by_code[payload["municipality_ibge_code"]]
             agency = agencies_by_name[payload["agency"]]
-            agreement_key = (
-                agency.id,
-                municipality.id,
-                payload["agreement_number"],
+            agreement_values.append(
+                {
+                    "id": uuid4(),
+                    "municipality_id": municipality.id,
+                    "agency_id": agency.id,
+                    "import_id": import_id,
+                    "external_id": payload["external_id"],
+                    "agreement_number": payload["agreement_number"],
+                    "description": payload["description"],
+                    "status": payload["status"],
+                    "planned_amount": None,
+                    "agreed_amount": Decimal(payload["total_amount"]),
+                    "committed_amount": Decimal("0.00"),
+                    "start_date": date.fromisoformat(payload["start_date"]),
+                    "end_date": date.fromisoformat(payload["end_date"]),
+                    "synthetic": True,
+                    "created_at": timestamp,
+                    "updated_at": timestamp,
+                }
             )
-            if agreement_key in agreement_keys:
-                existing += 1
-                continue
-            self._session.add(
-                AgreementRecord(
-                    municipality_id=municipality.id,
-                    agency_id=agency.id,
-                    import_id=import_id,
-                    external_id=payload["external_id"],
-                    agreement_number=payload["agreement_number"],
-                    description=payload["description"],
-                    status=payload["status"],
-                    planned_amount=None,
-                    agreed_amount=Decimal(payload["total_amount"]),
-                    committed_amount=Decimal("0.00"),
-                    start_date=date.fromisoformat(payload["start_date"]),
-                    end_date=date.fromisoformat(payload["end_date"]),
-                    synthetic=True,
-                )
+        inserted_ids = self._session.scalars(
+            insert(AgreementRecord)
+            .values(agreement_values)
+            .on_conflict_do_nothing(
+                index_elements=[
+                    AgreementRecord.agency_id,
+                    AgreementRecord.municipality_id,
+                    AgreementRecord.agreement_number,
+                ]
             )
-            agreement_keys.add(agreement_key)
-            created += 1
-        self._session.flush()
+            .returning(AgreementRecord.id)
+        ).all()
+        created = len(inserted_ids)
+        existing = len(agreement_values) - created
         return created, existing
 
 

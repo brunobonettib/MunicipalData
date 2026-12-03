@@ -9,6 +9,7 @@ from typing import Any
 from urllib.request import Request, urlopen
 from uuid import uuid4
 
+from sqlalchemy import or_
 from sqlalchemy.dialects.postgresql import insert
 
 from municipaldata.database.models.municipality import MunicipalityRecord
@@ -139,9 +140,16 @@ def import_municipalities(municipalities: list[IbgeMunicipality]) -> int:
         set_={
             "name": statement.excluded.name,
             "region": statement.excluded.region,
-            "data_source": "ibge",
+            "data_source": statement.excluded.data_source,
             "updated_at": now,
         },
+        where=or_(
+            MunicipalityRecord.name.is_distinct_from(statement.excluded.name),
+            MunicipalityRecord.region.is_distinct_from(statement.excluded.region),
+            MunicipalityRecord.data_source.is_distinct_from(
+                statement.excluded.data_source
+            ),
+        ),
     )
     with SessionLocal.begin() as session:
         session.execute(statement)

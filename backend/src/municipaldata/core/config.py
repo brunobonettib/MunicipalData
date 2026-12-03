@@ -30,11 +30,24 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     login_max_attempts: int = 5
     login_window_seconds: int = 60
+    login_max_tracked_keys: int = 10_000
+    trusted_proxy_networks: str = ""
+    browser_session_cookie: str = "municipaldata_session"
+    browser_csrf_cookie: str = "municipaldata_csrf"
+    browser_cookie_secure: bool = False
 
     @property
     def allowed_origins(self) -> list[str]:
         return [
             origin.strip() for origin in self.cors_origins.split(",") if origin.strip()
+        ]
+
+    @property
+    def trusted_proxy_network_list(self) -> list[str]:
+        return [
+            network.strip()
+            for network in self.trusted_proxy_networks.split(",")
+            if network.strip()
         ]
 
     @model_validator(mode="after")
@@ -49,6 +62,10 @@ class Settings(BaseSettings):
             raise ValueError(
                 "MUNICIPALDATA_JWT_SECRET must be a non-development secret with "
                 "at least 32 characters in production."
+            )
+        if self.environment == "production" and not self.browser_cookie_secure:
+            raise ValueError(
+                "MUNICIPALDATA_BROWSER_COOKIE_SECURE must be true in production."
             )
         return self
 

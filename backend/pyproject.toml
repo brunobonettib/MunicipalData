@@ -31,6 +31,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "coverage>=7.18.0",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
@@ -47,3 +48,16 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
+
+[tool.coverage.run]
+source = ["municipaldata"]
+omit = [
+    "*/scripts/create_user.py",
+    "*/scripts/export_ibge_snapshot.py",
+    "*/scripts/generate_etl_samples.py",
+]
+
+[tool.coverage.report]
+fail_under = 88
+show_missing = true
+skip_covered = false

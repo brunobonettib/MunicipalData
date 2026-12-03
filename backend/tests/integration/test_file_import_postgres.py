@@ -1,6 +1,9 @@
 """PostgreSQL-backed file import workflow tests."""
 
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Barrier
+from uuid import uuid4
 
 import pytest
 from fastapi import status
@@ -10,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from municipaldata.core.exceptions import ImportFileTooLargeError
 from municipaldata.database.models.file_import import FileImportRecord
+from municipaldata.database.session import SessionLocal
 from municipaldata.main import app
 from municipaldata.services.file_import import FileImportService
 
@@ -149,3 +153,56 @@ def test_staged_import_can_be_rolled_back_atomically(
         postgres_session.scalar(select(func.count()).select_from(FileImportRecord))
         == count_before
     )
+
+
+def test_concurrent_upload_replays_one_persisted_result(
+    postgres_session: Session,
+) -> None:
+    marker = uuid4().hex.encode()
+    content = integration_sample().replace(b"INTEGRATION-", marker + b"-")
+    barrier = Barrier(2)
+
+    def upload(index: int) -> tuple[str, bool]:
+        with SessionLocal() as session:
+            barrier.wait(timeout=5)
+            record, replay = FileImportService(
+                session,
+                max_size_bytes=5 * 1024 * 1024,
+                max_rows=10_000,
+            ).process_upload(file_name=f"concurrent-{index}.csv", content=content)
+            session.commit()
+            return str(record.id), replay
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        results = list(executor.map(upload, range(2)))
+
+    assert results[0][0] == results[1][0]
+    assert sorted(replay for _, replay in results) == [False, True]
+
+
+def test_concurrent_promotion_is_idempotent(postgres_session: Session) -> None:
+    marker = uuid4().hex.encode()
+    content = integration_sample().replace(b"INTEGRATION-", marker + b"-")
+    record, _ = FileImportService(
+        postgres_session,
+        max_size_bytes=5 * 1024 * 1024,
+        max_rows=10_000,
+    ).process_upload(file_name="concurrent-promotion.csv", content=content)
+    postgres_session.commit()
+    barrier = Barrier(2)
+
+    def promote(_: int) -> tuple[int, int]:
+        with SessionLocal() as session:
+            barrier.wait(timeout=5)
+            result = FileImportService(
+                session,
+                max_size_bytes=5 * 1024 * 1024,
+                max_rows=10_000,
+            ).promote(record.id)
+            session.commit()
+            return result
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        results = list(executor.map(promote, range(2)))
+
+    assert sorted(results) == [(0, 3), (3, 0)]

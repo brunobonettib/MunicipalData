@@ -6,6 +6,13 @@ from typing import Any
 
 from pandas import DataFrame, Series
 
+from municipaldata.core.domain_limits import (
+    AGENCY_NAME_MAX_LENGTH,
+    AGREEMENT_NUMBER_MAX_LENGTH,
+    DESCRIPTION_MAX_LENGTH,
+    EXTERNAL_ID_MAX_LENGTH,
+    MUNICIPALITY_NAME_MAX_LENGTH,
+)
 from municipaldata.etl.contracts import (
     DuplicateRecord,
     NormalizedAgreement,
@@ -142,16 +149,26 @@ class AgreementFileProcessor:
     ) -> NormalizedAgreement | None:
         values: dict[str, Any] = {}
         rules: dict[str, Callable[[object], object]] = {
-            "external_id": normalize_optional_text,
+            "external_id": lambda value: normalize_optional_text(
+                value, field="external_id", max_length=EXTERNAL_ID_MAX_LENGTH
+            ),
             "municipality_ibge_code": normalize_ibge_code,
             "municipality_name": lambda value: normalize_text(
-                value, field="municipality_name"
+                value,
+                field="municipality_name",
+                max_length=MUNICIPALITY_NAME_MAX_LENGTH,
             ),
-            "agency": lambda value: normalize_text(value, field="agency"),
+            "agency": lambda value: normalize_text(
+                value, field="agency", max_length=AGENCY_NAME_MAX_LENGTH
+            ),
             "agreement_number": lambda value: normalize_text(
-                value, field="agreement_number"
+                value,
+                field="agreement_number",
+                max_length=AGREEMENT_NUMBER_MAX_LENGTH,
             ),
-            "description": lambda value: normalize_text(value, field="description"),
+            "description": lambda value: normalize_text(
+                value, field="description", max_length=DESCRIPTION_MAX_LENGTH
+            ),
             "total_amount": parse_brazilian_money,
             "start_date": parse_date,
             "end_date": parse_date,

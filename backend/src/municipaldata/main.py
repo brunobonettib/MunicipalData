@@ -12,8 +12,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from municipaldata.api.router import api_router
 from municipaldata.core.config import get_settings
 from municipaldata.core.exception_handlers import register_exception_handlers
-from municipaldata.database.session import SessionLocal
-from municipaldata.services.security import AuditService
 
 logger = logging.getLogger("municipaldata.http")
 
@@ -29,9 +27,14 @@ def create_app() -> FastAPI:
     application.add_middleware(
         CORSMiddleware,
         allow_origins=settings.allowed_origins,
-        allow_credentials=False,
+        allow_credentials=True,
         allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "X-CSRF-Token",
+            "X-Request-ID",
+        ],
     )
 
     @application.middleware("http")
@@ -54,31 +57,6 @@ def create_app() -> FastAPI:
                 }
             )
         )
-        user = getattr(request.state, "user", None)
-        if (
-            user is not None
-            and request.method in {"POST", "PATCH", "DELETE"}
-            and request.url.path.startswith("/api/v1/")
-            and response.status_code < 400
-            and request.url.path != "/api/v1/auth/login"
-        ):
-            try:
-                with SessionLocal() as session:
-                    AuditService(session).record(
-                        actor_user_id=user.id,
-                        action=f"HTTP_{request.method}",
-                        resource_type=request.url.path.split("/")[3],
-                        resource_id=request.url.path.rsplit("/", 1)[-1],
-                        request_id=request_id,
-                        ip_address=request.client.host if request.client else None,
-                        details={
-                            "path": request.url.path,
-                            "status": response.status_code,
-                        },
-                    )
-                    session.commit()
-            except Exception:
-                logger.exception("Unable to persist HTTP audit event")
         return response
 
     application.include_router(api_router)

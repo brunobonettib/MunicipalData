@@ -12,9 +12,9 @@ from municipaldata.database.models.financial import (
     AgreementRecord,
     AmendmentRecord,
     TransferRecord,
-    utc_now,
 )
 from municipaldata.database.models.municipality import MunicipalityRecord
+from municipaldata.database.models.system import SeedMarkerRecord
 from municipaldata.database.session import SessionLocal
 
 AGENCIES = (
@@ -35,6 +35,7 @@ MUNICIPALITIES = (
     "4209300",
 )
 STATUSES = ("ACTIVE", "ACTIVE", "COMPLETED", "PLANNED", "SUSPENDED")
+SEED_MARKER = "synthetic-demo-v1"
 
 
 def stable_id(kind: str, key: str) -> UUID:
@@ -42,7 +43,20 @@ def stable_id(kind: str, key: str) -> UUID:
 
 
 def seed_demo(session: Session) -> dict[str, int]:
-    """Upsert a coherent portfolio dataset without duplicating a rerun."""
+    """Initialize the demo once, preserving every later edit and deletion."""
+    if session.get(SeedMarkerRecord, SEED_MARKER) is not None:
+        return {"agencies": 0, "agreements": 0, "amendments": 0, "transfers": 0}
+
+    # Existing stable demo rows mean this database was initialized by an older
+    # release. Adopt it without restoring possibly deliberate deletions.
+    existing_demo = session.scalar(
+        select(AgencyRecord.id).where(AgencyRecord.code.like("DEMO-%")).limit(1)
+    )
+    if existing_demo is not None:
+        session.add(SeedMarkerRecord(name=SEED_MARKER))
+        session.commit()
+        return {"agencies": 0, "agreements": 0, "amendments": 0, "transfers": 0}
+
     municipalities = {
         record.ibge_code: record
         for record in session.scalars(
@@ -60,23 +74,15 @@ def seed_demo(session: Session) -> dict[str, int]:
 
     agencies: list[AgencyRecord] = []
     for code, name, acronym in AGENCIES:
-        record = session.scalar(select(AgencyRecord).where(AgencyRecord.code == code))
-        if record is None:
-            record = AgencyRecord(
-                id=stable_id("agency", code),
-                code=code,
-                name=name,
-                acronym=acronym,
-                active=True,
-                synthetic=True,
-            )
-            session.add(record)
-        else:
-            record.name = name
-            record.acronym = acronym
-            record.active = True
-            record.synthetic = True
-            record.updated_at = utc_now()
+        record = AgencyRecord(
+            id=stable_id("agency", code),
+            code=code,
+            name=name,
+            acronym=acronym,
+            active=True,
+            synthetic=True,
+        )
+        session.add(record)
         agencies.append(record)
     session.flush()
 
@@ -87,7 +93,6 @@ def seed_demo(session: Session) -> dict[str, int]:
         agreed = Decimal(250_000 + index * 87_500).quantize(Decimal("0.01"))
         start = date(2025 + index // 12, (index % 12) + 1, 1)
         end = start + timedelta(days=540)
-        agreement = session.get(AgreementRecord, stable_id("agreement", number))
         values = {
             "municipality_id": municipality.id,
             "agency_id": agency.id,
@@ -105,20 +110,12 @@ def seed_demo(session: Session) -> dict[str, int]:
             "end_date": end,
             "synthetic": True,
         }
-        if agreement is None:
-            agreement = AgreementRecord(id=stable_id("agreement", number), **values)
-            session.add(agreement)
-        else:
-            for field, value in values.items():
-                setattr(agreement, field, value)
-            agreement.updated_at = utc_now()
+        agreement = AgreementRecord(id=stable_id("agreement", number), **values)
+        session.add(agreement)
         session.flush()
 
         if index % 4 == 0:
             amendment_number = f"{number}-AD-01"
-            amendment = session.get(
-                AmendmentRecord, stable_id("amendment", amendment_number)
-            )
             amendment_values = {
                 "agreement_id": agreement.id,
                 "amendment_number": amendment_number,
@@ -129,24 +126,17 @@ def seed_demo(session: Session) -> dict[str, int]:
                 "description": "[DADO SINTÉTICO] Acréscimo e prorrogação demonstrativos",
                 "synthetic": True,
             }
-            if amendment is None:
-                session.add(
-                    AmendmentRecord(
-                        id=stable_id("amendment", amendment_number),
-                        **amendment_values,
-                    )
+            session.add(
+                AmendmentRecord(
+                    id=stable_id("amendment", amendment_number),
+                    **amendment_values,
                 )
-            else:
-                for field, value in amendment_values.items():
-                    setattr(amendment, field, value)
+            )
 
         for installment, ratio in enumerate(
             (Decimal("0.40"), Decimal("0.30")), start=1
         ):
             transfer_number = f"{number}-REP-{installment:02d}"
-            transfer = session.get(
-                TransferRecord, stable_id("transfer", transfer_number)
-            )
             transfer_values = {
                 "agreement_id": agreement.id,
                 "transfer_number": transfer_number,
@@ -156,17 +146,13 @@ def seed_demo(session: Session) -> dict[str, int]:
                 "note": "[DADO SINTÉTICO] Parcela financeira demonstrativa",
                 "synthetic": True,
             }
-            if transfer is None:
-                session.add(
-                    TransferRecord(
-                        id=stable_id("transfer", transfer_number), **transfer_values
-                    )
+            session.add(
+                TransferRecord(
+                    id=stable_id("transfer", transfer_number), **transfer_values
                 )
-            else:
-                for field, value in transfer_values.items():
-                    setattr(transfer, field, value)
-                transfer.updated_at = utc_now()
+            )
 
+    session.add(SeedMarkerRecord(name=SEED_MARKER))
     session.commit()
     return {"agencies": 5, "agreements": 20, "amendments": 5, "transfers": 40}
 

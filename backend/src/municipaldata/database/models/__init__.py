@@ -17,6 +17,7 @@ from municipaldata.database.models.security import (
     AuditEventRecord,
     UserRecord,
 )
+from municipaldata.database.models.system import SeedMarkerRecord
 
 __all__ = [
     "FileImportRecord",
@@ -28,6 +29,7 @@ __all__ = [
     "ImportErrorRecord",
     "ImportRowRecord",
     "MunicipalityRecord",
+    "SeedMarkerRecord",
     "TransferRecord",
     "UserRecord",
 ]

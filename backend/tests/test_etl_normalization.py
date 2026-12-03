@@ -20,7 +20,6 @@ from municipaldata.etl.normalization import (
         ("R$ 1.234.567,89", Decimal("1234567.89")),
         ("850000.00", Decimal("850000.00")),
         ("1.250,5", Decimal("1250.50")),
-        (Decimal("10.999"), Decimal("11.00")),
     ],
 )
 def test_parse_brazilian_money_preserves_decimal_precision(
@@ -30,7 +29,22 @@ def test_parse_brazilian_money_preserves_decimal_precision(
     assert parse_brazilian_money(raw) == expected
 
 
-@pytest.mark.parametrize("raw", ["-1,00", "NaN", "R$ abc", 10.5])
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "-1,00",
+        "NaN",
+        "Infinity",
+        "R$ abc",
+        "1E3",
+        Decimal("1E+3"),
+        Decimal("10.999"),
+        "10,999",
+        "999999999999999.99",
+        "9" * 10_000,
+        10.5,
+    ],
+)
 def test_parse_brazilian_money_rejects_unsafe_values(raw: object) -> None:
     with pytest.raises(ValueError):
         parse_brazilian_money(raw)

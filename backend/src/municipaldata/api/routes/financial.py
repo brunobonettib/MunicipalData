@@ -9,7 +9,11 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Response, status
 
-from municipaldata.api.dependencies import get_financial_service, require_roles
+from municipaldata.api.dependencies import (
+    MutationAuditorDependency,
+    get_financial_service,
+    require_roles,
+)
 from municipaldata.database.models.financial import (
     AgreementRecord,
     AmendmentRecord,
@@ -120,9 +124,13 @@ def amendment_response(record: AmendmentRecord) -> AmendmentResponse:
     dependencies=[Depends(require_roles("ADMIN", "ANALYST"))],
 )
 def create_agency(
-    payload: AgencyCreate, service: FinancialServiceDependency
+    payload: AgencyCreate,
+    service: FinancialServiceDependency,
+    auditor: MutationAuditorDependency,
 ) -> AgencyResponse:
-    return AgencyResponse.model_validate(service.create_agency(**payload.model_dump()))
+    record = service.create_agency(**payload.model_dump())
+    auditor.record("AGENCY_CREATED", "agency", str(record.id))
+    return AgencyResponse.model_validate(record)
 
 
 @router.get("/agencies", response_model=AgencyListResponse)
@@ -156,10 +164,18 @@ def get_agency(agency_id: UUID, service: FinancialServiceDependency) -> AgencyRe
     dependencies=[Depends(require_roles("ADMIN", "ANALYST"))],
 )
 def update_agency(
-    agency_id: UUID, payload: AgencyUpdate, service: FinancialServiceDependency
+    agency_id: UUID,
+    payload: AgencyUpdate,
+    service: FinancialServiceDependency,
+    auditor: MutationAuditorDependency,
 ) -> AgencyResponse:
-    record = service.update_agency(
-        agency_id, payload.model_dump(exclude_unset=True, exclude_none=True)
+    changes = payload.model_dump(exclude_unset=True, exclude_none=True)
+    record = service.update_agency(agency_id, changes)
+    auditor.record(
+        "AGENCY_UPDATED",
+        "agency",
+        str(record.id),
+        details={"changed_fields": sorted(changes)},
     )
     return AgencyResponse.model_validate(record)
 
@@ -172,9 +188,13 @@ def update_agency(
     dependencies=[Depends(require_roles("ADMIN", "ANALYST"))],
 )
 def create_agreement(
-    payload: AgreementCreate, service: FinancialServiceDependency
+    payload: AgreementCreate,
+    service: FinancialServiceDependency,
+    auditor: MutationAuditorDependency,
 ) -> AgreementResponse:
-    return agreement_response(service.create_agreement(**payload.model_dump()), service)
+    record = service.create_agreement(**payload.model_dump())
+    auditor.record("AGREEMENT_CREATED", "agreement", str(record.id))
+    return agreement_response(record, service)
 
 
 @router.get("/agreements", response_model=AgreementListResponse)
@@ -233,9 +253,15 @@ def update_agreement(
     agreement_id: UUID,
     payload: AgreementUpdate,
     service: FinancialServiceDependency,
+    auditor: MutationAuditorDependency,
 ) -> AgreementResponse:
-    record = service.update_agreement(
-        agreement_id, payload.model_dump(exclude_unset=True, exclude_none=True)
+    changes = payload.model_dump(exclude_unset=True, exclude_none=True)
+    record = service.update_agreement(agreement_id, changes)
+    auditor.record(
+        "AGREEMENT_UPDATED",
+        "agreement",
+        str(record.id),
+        details={"changed_fields": sorted(changes)},
     )
     return agreement_response(record, service)
 
@@ -290,9 +316,13 @@ def agreement_history(
     dependencies=[Depends(require_roles("ADMIN", "ANALYST"))],
 )
 def create_transfer(
-    payload: TransferCreate, service: FinancialServiceDependency
+    payload: TransferCreate,
+    service: FinancialServiceDependency,
+    auditor: MutationAuditorDependency,
 ) -> TransferResponse:
-    return transfer_response(service.create_transfer(**payload.model_dump()))
+    record = service.create_transfer(**payload.model_dump())
+    auditor.record("TRANSFER_CREATED", "transfer", str(record.id))
+    return transfer_response(record)
 
 
 @router.get("/transfers", response_model=TransferListResponse)
@@ -333,12 +363,17 @@ def update_transfer(
     transfer_id: UUID,
     payload: TransferUpdate,
     service: FinancialServiceDependency,
+    auditor: MutationAuditorDependency,
 ) -> TransferResponse:
-    return transfer_response(
-        service.update_transfer(
-            transfer_id, payload.model_dump(exclude_unset=True, exclude_none=True)
-        )
+    changes = payload.model_dump(exclude_unset=True, exclude_none=True)
+    record = service.update_transfer(transfer_id, changes)
+    auditor.record(
+        "TRANSFER_UPDATED",
+        "transfer",
+        str(record.id),
+        details={"changed_fields": sorted(changes)},
     )
+    return transfer_response(record)
 
 
 @router.post(
@@ -349,9 +384,13 @@ def update_transfer(
     dependencies=[Depends(require_roles("ADMIN", "ANALYST"))],
 )
 def create_amendment(
-    payload: AmendmentCreate, service: FinancialServiceDependency
+    payload: AmendmentCreate,
+    service: FinancialServiceDependency,
+    auditor: MutationAuditorDependency,
 ) -> AmendmentResponse:
-    return amendment_response(service.create_amendment(**payload.model_dump()))
+    record = service.create_amendment(**payload.model_dump())
+    auditor.record("AMENDMENT_CREATED", "amendment", str(record.id))
+    return amendment_response(record)
 
 
 @router.get("/amendments", response_model=AmendmentListResponse)

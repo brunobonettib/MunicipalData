@@ -218,6 +218,10 @@ class AmendmentCreate(BaseModel):
             raise ValueError("amount_delta is required for value amendments.")
         if self.kind in {"TERM", "BOTH"} and self.new_end_date is None:
             raise ValueError("new_end_date is required for term amendments.")
+        if self.kind == "VALUE" and self.new_end_date is not None:
+            raise ValueError("new_end_date is forbidden for value-only amendments.")
+        if self.kind == "TERM" and self.amount_delta is not None:
+            raise ValueError("amount_delta is forbidden for term-only amendments.")
         return self
 
 

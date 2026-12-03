@@ -61,7 +61,7 @@ class AgreementRecord(Base):
             "agency_id",
             "municipality_id",
             "agreement_number",
-            name="business_key",
+            name="uq_agreements_business_key",
         ),
         CheckConstraint(
             "status IN ('PLANNED', 'ACTIVE', 'COMPLETED', 'CANCELLED', 'SUSPENDED')",
@@ -125,7 +125,11 @@ class TransferRecord(Base):
 
     __tablename__ = "transfers"
     __table_args__ = (
-        UniqueConstraint("agreement_id", "transfer_number", name="business_key"),
+        UniqueConstraint(
+            "agreement_id",
+            "transfer_number",
+            name="uq_transfers_business_key",
+        ),
         CheckConstraint("amount > 0", name="amount_positive"),
         CheckConstraint(
             "status IN ('SCHEDULED', 'PAID', 'CANCELLED')",
@@ -160,7 +164,11 @@ class AmendmentRecord(Base):
 
     __tablename__ = "amendments"
     __table_args__ = (
-        UniqueConstraint("agreement_id", "amendment_number", name="business_key"),
+        UniqueConstraint(
+            "agreement_id",
+            "amendment_number",
+            name="uq_amendments_business_key",
+        ),
         CheckConstraint("kind IN ('VALUE', 'TERM', 'BOTH')", name="kind_allowed"),
         CheckConstraint(
             "kind = 'TERM' OR amount_delta IS NOT NULL",
@@ -169,6 +177,12 @@ class AmendmentRecord(Base):
         CheckConstraint(
             "kind = 'VALUE' OR new_end_date IS NOT NULL",
             name="term_kind_has_date",
+        ),
+        CheckConstraint(
+            "(kind = 'VALUE' AND amount_delta IS NOT NULL AND new_end_date IS NULL) "
+            "OR (kind = 'TERM' AND amount_delta IS NULL AND new_end_date IS NOT NULL) "
+            "OR (kind = 'BOTH' AND amount_delta IS NOT NULL AND new_end_date IS NOT NULL)",
+            name="fields_match_kind",
         ),
         Index("ix_amendments_agreement_signed_at", "agreement_id", "signed_at"),
     )

@@ -1,0 +1,21 @@
+"""Persistence-aligned limits shared by HTTP contracts and ETL boundaries."""
+
+from decimal import Decimal
+from typing import Final
+
+MONEY_MAX: Final = Decimal("99999999999999.99")
+MONEY_QUANTUM: Final = Decimal("0.01")
+
+EXTERNAL_ID_MAX_LENGTH: Final = 100
+MUNICIPALITY_NAME_MAX_LENGTH: Final = 150
+AGENCY_NAME_MAX_LENGTH: Final = 200
+AGREEMENT_NUMBER_MAX_LENGTH: Final = 100
+DESCRIPTION_MAX_LENGTH: Final = 4_000
+STATUS_MAX_LENGTH: Final = 20
+
+XLSX_MAX_ARCHIVE_ENTRIES: Final = 1_000
+XLSX_MAX_UNCOMPRESSED_BYTES: Final = 64 * 1024 * 1024
+XLSX_MAX_ENTRY_BYTES: Final = 32 * 1024 * 1024
+XLSX_MAX_COMPRESSION_RATIO: Final = 200
+XLSX_MAX_WORKSHEETS: Final = 10
+XLSX_MAX_COLUMNS: Final = 100

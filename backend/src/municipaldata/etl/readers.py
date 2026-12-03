@@ -3,10 +3,20 @@
 from dataclasses import dataclass
 from io import BytesIO
 from pathlib import Path
+from zipfile import BadZipFile, ZipFile
 
 import pandas as pd
 from openpyxl import load_workbook
 from pandas import DataFrame
+
+from municipaldata.core.domain_limits import (
+    XLSX_MAX_ARCHIVE_ENTRIES,
+    XLSX_MAX_COLUMNS,
+    XLSX_MAX_COMPRESSION_RATIO,
+    XLSX_MAX_ENTRY_BYTES,
+    XLSX_MAX_UNCOMPRESSED_BYTES,
+    XLSX_MAX_WORKSHEETS,
+)
 
 
 class TabularReadError(ValueError):
@@ -67,6 +77,7 @@ def read_tabular_content(
 
 
 def _read_xlsx(content: bytes, *, max_rows: int) -> DataFrame:
+    _validate_xlsx_archive(content)
     workbook = load_workbook(
         BytesIO(content),
         read_only=True,
@@ -74,7 +85,15 @@ def _read_xlsx(content: bytes, *, max_rows: int) -> DataFrame:
         keep_links=False,
     )
     try:
+        if len(workbook.worksheets) > XLSX_MAX_WORKSHEETS:
+            raise TabularReadError(
+                f"The workbook exceeds the {XLSX_MAX_WORKSHEETS} worksheet limit."
+            )
         worksheet = workbook.active
+        if worksheet.max_column > XLSX_MAX_COLUMNS:
+            raise TabularReadError(
+                f"The workbook exceeds the {XLSX_MAX_COLUMNS} column limit."
+            )
         rows = worksheet.iter_rows(values_only=True)
         header = next(rows, None)
         if header is None:
@@ -87,3 +106,28 @@ def _read_xlsx(content: bytes, *, max_rows: int) -> DataFrame:
         return pd.DataFrame(values, columns=header, dtype=object)
     finally:
         workbook.close()
+
+
+def _validate_xlsx_archive(content: bytes) -> None:
+    try:
+        with ZipFile(BytesIO(content)) as archive:
+            entries = archive.infolist()
+            if len(entries) > XLSX_MAX_ARCHIVE_ENTRIES:
+                raise TabularReadError("The XLSX package contains too many entries.")
+            total_size = 0
+            for entry in entries:
+                total_size += entry.file_size
+                if entry.file_size > XLSX_MAX_ENTRY_BYTES:
+                    raise TabularReadError("An XLSX package entry is too large.")
+                if total_size > XLSX_MAX_UNCOMPRESSED_BYTES:
+                    raise TabularReadError("The XLSX package expands beyond its limit.")
+                if entry.file_size and (
+                    entry.compress_size == 0
+                    or entry.file_size / entry.compress_size
+                    > XLSX_MAX_COMPRESSION_RATIO
+                ):
+                    raise TabularReadError(
+                        "The XLSX package has an unsafe compression ratio."
+                    )
+    except BadZipFile as error:
+        raise TabularReadError("XLSX content is not a valid ZIP package.") from error

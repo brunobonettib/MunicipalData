@@ -197,13 +197,17 @@ class FinancialService:
     def update_agreement(
         self, agreement_id: UUID, changes: dict[str, Any]
     ) -> AgreementRecord:
-        record = self.get_agreement(agreement_id)
+        record = self._lock_agreement(agreement_id)
         start_date = changes.get("start_date", record.start_date)
         end_date = changes.get("end_date", record.end_date)
         if end_date < start_date:
             raise ResourceConflictError(
                 "agreement", "end_date cannot be earlier than start_date."
             )
+        self._assert_agreement_capacity(
+            record,
+            agreed_amount=changes.get("agreed_amount", record.agreed_amount),
+        )
         for field, value in changes.items():
             setattr(record, field, value)
         record.updated_at = utc_now()
@@ -211,7 +215,7 @@ class FinancialService:
         return self.get_agreement(record.id)
 
     def create_transfer(self, **values: Any) -> TransferRecord:
-        agreement = self.get_agreement(values["agreement_id"])
+        agreement = self._lock_agreement(values["agreement_id"])
         duplicate = self._session.scalar(
             select(TransferRecord).where(
                 TransferRecord.agreement_id == agreement.id,
@@ -291,8 +295,19 @@ class FinancialService:
     def update_transfer(
         self, transfer_id: UUID, changes: dict[str, Any]
     ) -> TransferRecord:
-        record = self.get_transfer(transfer_id)
-        agreement = self.get_agreement(record.agreement_id)
+        agreement_id = self._session.scalar(
+            select(TransferRecord.agreement_id).where(TransferRecord.id == transfer_id)
+        )
+        if agreement_id is None:
+            raise ResourceNotFoundError("transfer", str(transfer_id))
+        agreement = self._lock_agreement(agreement_id)
+        record = self._session.scalar(
+            select(TransferRecord)
+            .where(TransferRecord.id == transfer_id)
+            .execution_options(populate_existing=True)
+        )
+        if record is None:
+            raise ResourceNotFoundError("transfer", str(transfer_id))
         self._assert_transfer_capacity(
             agreement,
             amount=changes.get("amount", record.amount),
@@ -306,7 +321,7 @@ class FinancialService:
         return self.get_transfer(record.id)
 
     def create_amendment(self, **values: Any) -> AmendmentRecord:
-        agreement = self.get_agreement(values["agreement_id"])
+        agreement = self._lock_agreement(values["agreement_id"])
         duplicate = self._session.scalar(
             select(AmendmentRecord).where(
                 AmendmentRecord.agreement_id == agreement.id,
@@ -316,10 +331,16 @@ class FinancialService:
         if duplicate is not None:
             raise ResourceConflictError("amendment", "Amendment number already exists.")
         delta = values.get("amount_delta") or ZERO
-        if self.effective_amount(agreement) + delta < ZERO:
+        new_effective_amount = self._effective_amount(agreement) + delta
+        if new_effective_amount < ZERO:
             raise ResourceConflictError(
                 "amendment", "The amendment would make the agreement value negative."
             )
+        self._assert_agreement_capacity(
+            agreement,
+            effective_amount=new_effective_amount,
+            resource="amendment",
+        )
         new_end = values.get("new_end_date")
         if new_end is not None and new_end < agreement.start_date:
             raise ResourceConflictError(
@@ -485,18 +506,80 @@ class FinancialService:
     ) -> None:
         if status == "CANCELLED":
             return
-        allocated = sum(
-            (
-                item.amount
-                for item in agreement.transfers
-                if item.status != "CANCELLED" and item.id != exclude_id
-            ),
-            ZERO,
-        )
-        if allocated + amount > self.effective_amount(agreement):
+        allocated = self._allocated_amount(agreement.id, exclude_id=exclude_id)
+        if allocated + amount > self._effective_amount(agreement):
             raise ResourceConflictError(
                 "transfer",
                 "Active transfers cannot exceed the effective agreement value.",
+            )
+
+    def _lock_agreement(self, agreement_id: UUID) -> AgreementRecord:
+        """Lock the invariant root before every capacity-affecting mutation.
+
+        PostgreSQL holds this row lock until the request transaction commits or
+        rolls back. All writers acquire exactly one agreement lock first, which
+        serializes capacity decisions without relying on process-local locks.
+        """
+        record = self._session.scalar(
+            select(AgreementRecord)
+            .where(AgreementRecord.id == agreement_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        if record is None:
+            raise ResourceNotFoundError("agreement", str(agreement_id))
+        return record
+
+    def _allocated_amount(
+        self, agreement_id: UUID, *, exclude_id: UUID | None = None
+    ) -> Decimal:
+        filters = [
+            TransferRecord.agreement_id == agreement_id,
+            TransferRecord.status != "CANCELLED",
+        ]
+        if exclude_id is not None:
+            filters.append(TransferRecord.id != exclude_id)
+        return (
+            self._session.scalar(
+                select(func.coalesce(func.sum(TransferRecord.amount), ZERO)).where(
+                    *filters
+                )
+            )
+            or ZERO
+        )
+
+    def _effective_amount(
+        self, agreement: AgreementRecord, *, agreed_amount: Decimal | None = None
+    ) -> Decimal:
+        amendment_total = (
+            self._session.scalar(
+                select(
+                    func.coalesce(func.sum(AmendmentRecord.amount_delta), ZERO)
+                ).where(AmendmentRecord.agreement_id == agreement.id)
+            )
+            or ZERO
+        )
+        return (
+            agreed_amount if agreed_amount is not None else agreement.agreed_amount
+        ) + amendment_total
+
+    def _assert_agreement_capacity(
+        self,
+        agreement: AgreementRecord,
+        *,
+        agreed_amount: Decimal | None = None,
+        effective_amount: Decimal | None = None,
+        resource: str = "agreement",
+    ) -> None:
+        available = (
+            effective_amount
+            if effective_amount is not None
+            else self._effective_amount(agreement, agreed_amount=agreed_amount)
+        )
+        if self._allocated_amount(agreement.id) > available:
+            raise ResourceConflictError(
+                resource,
+                "The effective agreement value cannot be lower than active transfers.",
             )
 
     def _count(self, model: type[Any]) -> int:
