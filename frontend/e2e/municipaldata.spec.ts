@@ -222,6 +222,9 @@ test.describe.serial("MunicipalData full-stack journeys", () => {
     await expect(
       page.getByRole("cell", { name: "user" }).first(),
     ).toBeVisible();
+    if (process.env.CAPTURE_SCREENSHOTS === "1") {
+      await page.screenshot({ path: "../docs/screenshots/audit-desktop.png" });
+    }
 
     await page.getByRole("button", { name: "Sair" }).click();
     await expect(
@@ -279,9 +282,13 @@ test.describe.serial("MunicipalData full-stack journeys", () => {
     expect(results.violations).toEqual([]);
   });
 
-  test("captures the validated executive dashboard when requested", async ({
+  test("captures validated portfolio screens when requested", async ({
     page,
   }) => {
+    await page.goto("/login");
+    if (process.env.CAPTURE_SCREENSHOTS === "1") {
+      await page.screenshot({ path: "../docs/screenshots/login-desktop.png" });
+    }
     await login(page, analystEmail, analystPassword!);
     if (process.env.CAPTURE_SCREENSHOTS === "1") {
       await page.screenshot({
@@ -289,5 +296,23 @@ test.describe.serial("MunicipalData full-stack journeys", () => {
       });
     }
     await expect(page.getByText("Maiores valores recebidos")).toBeVisible();
+    await page.getByRole("link", { name: "Convênios" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Convênios" }),
+    ).toBeVisible();
+    if (process.env.CAPTURE_SCREENSHOTS === "1") {
+      await page.screenshot({
+        path: "../docs/screenshots/agreements-desktop.png",
+      });
+    }
+    await page.getByRole("link", { name: "Importações" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Importação de planilhas" }),
+    ).toBeVisible();
+    if (process.env.CAPTURE_SCREENSHOTS === "1") {
+      await page.screenshot({
+        path: "../docs/screenshots/imports-desktop.png",
+      });
+    }
   });
 });
