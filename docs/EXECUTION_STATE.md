@@ -4,10 +4,11 @@ Last updated: 2026-12-04
 
 ## Current phase
 
-Phase 10 hardening remains complete. Phase 11 publication preparation has passed
-locally and awaits remote creation/push and hosted CI. Gitleaks 8.30.1 scanned the
-complete history: one synthetic fixture was reviewed and documented, and the
-final scan reported no leaks.
+Phase 10 hardening remains complete. Phase 11 professional GitHub publication is
+complete at `https://github.com/brunobonettib/MunicipalData`. The public `main`
+branch preserves the development history, and hosted CI run `47366883096` passed
+all backend, frontend, and Chromium jobs. Gitleaks 8.30.1 scanned the complete
+17-commit pre-publication history with no leaks after review of one synthetic fixture.
 
 MIT licensing, data notices, a bilingual README, and six real browser screenshots
 are present. Validation used a fresh `municipaldata_phase11_test` database and
@@ -52,11 +53,8 @@ Final restart exposed an old idempotency defect that rewrote reference
 the upsert was fixed, and a second restart preserved the complete catalogue hash.
 No functional reference value or principal financial/security row changed.
 
-## Remaining explicit gates
+## Remaining deployment gates
 
-- Create/configure the authorized public GitHub repository and push `main`.
-- Confirm the pinned GitHub Actions workflow on the published commit.
-- Publish `v1.0.0` only after hosted CI is green.
 - Add TLS, managed secrets, shared throttling, backups, observability, WAF, and
   disaster-recovery controls before any internet deployment.
 - Treat all financial data/rules as synthetic demonstration material, not an
@@ -64,5 +62,6 @@ No functional reference value or principal financial/security row changed.
 
 ## External actions not performed
 
-At this checkpoint no git push or remote mutation has occurred. No deployment,
-DNS change, paid service, or remote database is authorized or planned.
+Source publication, repository security configuration, and the `v1.0.0` source
+release were performed. No application deployment, DNS change, paid service,
+remote database, or public exposure of a local service occurred.

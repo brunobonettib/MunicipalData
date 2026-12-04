@@ -33,7 +33,7 @@ data is stored in the repository.
   timestamp-only upsert defect as documented in `REMEDIATION_TRACKER.md`.
 - [x] Full-history Gitleaks 8.30.1 scan passed after review of one synthetic fixture.
 - [x] Validation used external ephemeral credentials and an isolated `_test` database.
-- [ ] Enable repository security features after the remote is created.
-- [ ] Confirm all hosted CI jobs pass on public `main`.
-- [ ] Create the annotated `v1.0.0` tag and release after CI passes.
+- [x] Dependabot alerts/security updates, secret scanning, and push protection enabled.
+- [x] Hosted CI run `47366883096` passed all jobs on public `main`.
+- [x] Annotated `v1.0.0` tag and initial public release published after CI passed.
 - [ ] Re-check pinned image digests and GitHub Action SHAs through Dependabot.

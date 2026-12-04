@@ -75,6 +75,6 @@ Status legend: `[x]` complete, `[ ]` pending.
 - [x] Re-audit the complete local history for credentials and sensitive artifacts.
 - [x] Add MIT licensing, third-party/data notices, bilingual presentation, and six validated screenshots.
 - [x] Re-run backend, frontend, PostgreSQL concurrency, E2E, build, migration, and dependency checks.
-- [ ] Create and configure the public GitHub repository and push `main`.
-- [ ] Confirm the hosted CI workflow is green on the published commit.
-- [ ] Publish the annotated `v1.0.0` tag and GitHub release.
+- [x] Create and configure the public GitHub repository and push `main`.
+- [x] Confirm the hosted CI workflow is green on the published commit.
+- [x] Publish the annotated `v1.0.0` tag and GitHub release.

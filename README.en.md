@@ -2,6 +2,9 @@
 
 [Versão em português](README.md)
 
+[![Continuous integration](https://github.com/brunobonettib/MunicipalData/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/brunobonettib/MunicipalData/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 MunicipalData is a full-stack portfolio application that turns inconsistent
 municipal-finance spreadsheets into reviewed, traceable, queryable records. It
 combines official IBGE municipality reference data with explicitly synthetic

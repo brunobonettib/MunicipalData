@@ -19,6 +19,8 @@ All notable project changes are recorded here. Dates use ISO 8601.
   concurrent financial, import, promotion, and final-admin transactions.
 - Repeated Ruff, Alembic drift, package, dependency audit, frontend quality/build,
   4 Vitest tests, and 8 Chromium journeys; rebuilt both pinned images.
+- Published the full history to the public GitHub repository; hosted CI run
+  `47366883096` passed every backend, frontend, and E2E job before `v1.0.0`.
 
 ## 2026-12-03
 

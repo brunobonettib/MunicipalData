@@ -2,6 +2,9 @@
 
 [English version](README.en.md)
 
+[![Continuous integration](https://github.com/brunobonettib/MunicipalData/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/brunobonettib/MunicipalData/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 MunicipalData is a full-stack portfolio application for importing, validating,
 managing, and analyzing municipal financial data. It combines the 295 official
 Santa Catarina municipality references from IBGE with clearly identified
