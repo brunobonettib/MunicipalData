@@ -2,13 +2,11 @@ name: municipaldata
 
 services:
   db:
-    image: postgres:18-alpine
+    image: postgres:18-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-municipaldata}
       POSTGRES_USER: ${POSTGRES_USER:-municipaldata}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-municipaldata_dev}
-    ports:
-      - "${POSTGRES_PORT:-55432}:5432"
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD outside the repository}
     volumes:
       - municipaldata_postgres:/var/lib/postgresql
     healthcheck:
@@ -25,13 +23,13 @@ services:
       context: ./backend
     environment:
       MUNICIPALDATA_ENVIRONMENT: ${MUNICIPALDATA_ENVIRONMENT:-development}
-      MUNICIPALDATA_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-municipaldata}:${POSTGRES_PASSWORD:-municipaldata_dev}@db:5432/${POSTGRES_DB:-municipaldata}
-      MUNICIPALDATA_JWT_SECRET: ${MUNICIPALDATA_JWT_SECRET:-local-compose-secret-change-before-production}
+      MUNICIPALDATA_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-municipaldata}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD outside the repository}@db:5432/${POSTGRES_DB:-municipaldata}
+      MUNICIPALDATA_JWT_SECRET: ${MUNICIPALDATA_JWT_SECRET:?Set MUNICIPALDATA_JWT_SECRET outside the repository}
+      MUNICIPALDATA_BROWSER_COOKIE_SECURE: ${MUNICIPALDATA_BROWSER_COOKIE_SECURE:-false}
       MUNICIPALDATA_CORS_ORIGINS: http://localhost:${FRONTEND_PORT:-8080},http://127.0.0.1:${FRONTEND_PORT:-8080}
+      MUNICIPALDATA_TRUSTED_PROXY_NETWORKS: 172.16.0.0/12
       MUNICIPALDATA_IMPORT_REFERENCE: ${MUNICIPALDATA_IMPORT_REFERENCE:-true}
-      MUNICIPALDATA_RUN_DEMO_SEED: ${MUNICIPALDATA_RUN_DEMO_SEED:-true}
-    ports:
-      - "${BACKEND_PORT:-8000}:8000"
+      MUNICIPALDATA_RUN_DEMO_SEED: ${MUNICIPALDATA_RUN_DEMO_SEED:-false}
     depends_on:
       db:
         condition: service_healthy
@@ -48,7 +46,7 @@ services:
     build:
       context: ./frontend
     ports:
-      - "${FRONTEND_PORT:-8080}:8080"
+      - "127.0.0.1:${FRONTEND_PORT:-8080}:8080"
     depends_on:
       backend:
         condition: service_healthy

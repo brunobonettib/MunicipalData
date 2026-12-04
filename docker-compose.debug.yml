@@ -1,0 +1,8 @@
+# Explicit local-only override. Never use this file on a shared host.
+services:
+  db:
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-55432}:5432"
+  backend:
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
