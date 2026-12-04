@@ -69,3 +69,12 @@ Status legend: `[x]` complete, `[ ]` pending.
 - [x] Re-run backend, frontend, PostgreSQL, Playwright, security, migration, and container validation.
 - [x] Reconcile architecture, security, testing, educational, audit, and execution documentation.
 - [x] Complete an adversarial post-remediation review and publication-readiness decision.
+
+## Phase 11 — Professional GitHub publication
+
+- [x] Re-audit the complete local history for credentials and sensitive artifacts.
+- [x] Add MIT licensing, third-party/data notices, bilingual presentation, and six validated screenshots.
+- [x] Re-run backend, frontend, PostgreSQL concurrency, E2E, build, migration, and dependency checks.
+- [ ] Create and configure the public GitHub repository and push `main`.
+- [ ] Confirm the hosted CI workflow is green on the published commit.
+- [ ] Publish the annotated `v1.0.0` tag and GitHub release.

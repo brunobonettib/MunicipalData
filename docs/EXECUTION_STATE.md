@@ -1,13 +1,18 @@
 # Autonomous execution state
 
-Last updated: 2026-12-03
+Last updated: 2026-12-04
 
 ## Current phase
 
-Phase 10 hardening is complete. All 4 high, 15 medium, and 4 low findings in the
-reconciled independent inventory were corrected within the authorized local
-scope. The before/after record and accepted deployment limitations are in
-`docs/REMEDIATION_TRACKER.md`.
+Phase 10 hardening remains complete. Phase 11 publication preparation has passed
+locally and awaits remote creation/push and hosted CI. Gitleaks 8.30.1 scanned the
+complete history: one synthetic fixture was reviewed and documented, and the
+final scan reported no leaks.
+
+MIT licensing, data notices, a bilingual README, and six real browser screenshots
+are present. Validation used a fresh `municipaldata_phase11_test` database and
+separate loopback ports. That stack is stopped with its volume retained. The
+principal stack remains healthy at `127.0.0.1:8080/ready` and was not tested against.
 
 ## Verified delivery state
 
@@ -49,8 +54,9 @@ No functional reference value or principal financial/security row changed.
 
 ## Remaining explicit gates
 
-- Choose and add the repository license before public publication.
-- Run the pinned GitHub Actions workflow after an authorized push.
+- Create/configure the authorized public GitHub repository and push `main`.
+- Confirm the pinned GitHub Actions workflow on the published commit.
+- Publish `v1.0.0` only after hosted CI is green.
 - Add TLS, managed secrets, shared throttling, backups, observability, WAF, and
   disaster-recovery controls before any internet deployment.
 - Treat all financial data/rules as synthetic demonstration material, not an
@@ -58,6 +64,5 @@ No functional reference value or principal financial/security row changed.
 
 ## External actions not performed
 
-No git push, remote repository mutation, deployment, DNS change, paid service,
-remote database, or publication was performed. The principal local stack remains
-healthy; the isolated Phase 10 test stack is stopped and its test volume retained.
+At this checkpoint no git push or remote mutation has occurred. No deployment,
+DNS change, paid service, or remote database is authorized or planned.

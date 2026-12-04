@@ -2,6 +2,24 @@
 
 All notable project changes are recorded here. Dates use ISO 8601.
 
+## 2026-12-04
+
+### Publication preparation
+
+- Added the MIT license, dependency and IBGE data notices, and versioned both
+  application packages as `1.0.0`.
+- Added an English README, expanded the Portuguese presentation, and generated
+  six real desktop/mobile screenshots through the validated E2E suite.
+- Reviewed one synthetic Gitleaks fixture finding; the complete 14-commit history
+  then reported no leaks.
+
+### Verified
+
+- Repeated 92 backend tests at 90% coverage on isolated PostgreSQL 18, including
+  concurrent financial, import, promotion, and final-admin transactions.
+- Repeated Ruff, Alembic drift, package, dependency audit, frontend quality/build,
+  4 Vitest tests, and 8 Chromium journeys; rebuilt both pinned images.
+
 ## 2026-12-03
 
 ### Security and correctness

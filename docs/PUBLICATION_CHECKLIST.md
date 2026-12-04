@@ -1,15 +1,14 @@
 # Public repository checklist
 
-MunicipalData is technically prepared for a public source review, but publication
-itself remains an owner-controlled action. No remote repository, push, release, or
-deployment is part of Phase 10.
+MunicipalData passed its local publication gate. Phase 11 authorizes the public
+repository, push, security configuration, and `v1.0.0` source release, but not an
+internet deployment of the application.
 
-## Required owner decision
+## License decision
 
-- [ ] Choose and add a `LICENSE` file before publication. MIT is recommended for
-  this portfolio project because it is short, widely understood, and compatible
-  with reuse, but only the copyright owner can make that legal choice. The absence
-  of a license means the default copyright restrictions remain in force.
+- [x] MIT license added for original source and synthetic fixtures.
+- [x] Dependency licenses and IBGE attribution boundaries documented in
+  `THIRD_PARTY_NOTICES.md`.
 
 ## Data provenance
 
@@ -32,6 +31,9 @@ data is stored in the repository.
 - [x] Confirm principal financial/security/import counts and checksums remain
   unchanged apart from migrations; normalize and fix the discovered reference
   timestamp-only upsert defect as documented in `REMEDIATION_TRACKER.md`.
-- [ ] Replace all local passwords and JWT secrets outside the repository.
-- [ ] Enable branch protection and secret scanning after a remote is authorized.
+- [x] Full-history Gitleaks 8.30.1 scan passed after review of one synthetic fixture.
+- [x] Validation used external ephemeral credentials and an isolated `_test` database.
+- [ ] Enable repository security features after the remote is created.
+- [ ] Confirm all hosted CI jobs pass on public `main`.
+- [ ] Create the annotated `v1.0.0` tag and release after CI passes.
 - [ ] Re-check pinned image digests and GitHub Action SHAs through Dependabot.

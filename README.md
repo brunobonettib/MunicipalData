@@ -1,14 +1,30 @@
 # MunicipalData
 
+[English version](README.en.md)
+
 MunicipalData is a full-stack portfolio application for importing, validating,
 managing, and analyzing municipal financial data. It combines the 295 official
 Santa Catarina municipality references from IBGE with clearly identified
 synthetic agreements, transfers, amendments, and users.
 
+The project addresses a common public-data problem: financial spreadsheets arrive
+with inconsistent columns, locale-specific numbers, duplicates, and incomplete
+records. MunicipalData provides a traceable workflow from safe ingestion and
+row-level review to transactional promotion, financial operations, dashboards,
+and audit history.
+
 > MunicipalData is an independent demonstration project. It is not an official
 > government system and does not contain real financial transactions.
 
-![Executive dashboard](docs/screenshots/dashboard-desktop.png)
+## Product tour
+
+| Authentication | Executive dashboard |
+| --- | --- |
+| ![Secure login](docs/screenshots/login-desktop.png) | ![Executive dashboard](docs/screenshots/dashboard-desktop.png) |
+| Agreements | Import review |
+| ![Agreement management](docs/screenshots/agreements-desktop.png) | ![Spreadsheet import](docs/screenshots/imports-desktop.png) |
+| Administrative audit | Responsive municipality search |
+| ![Audit trail](docs/screenshots/audit-desktop.png) | ![Municipalities on mobile](docs/screenshots/municipalities-mobile.png) |
 
 ## What it demonstrates
 
@@ -63,8 +79,13 @@ erDiagram
 Requirements: Docker Desktop with Compose v2.
 
 ```powershell
+git clone https://github.com/brunobonettib/MunicipalData.git
+Set-Location MunicipalData
 Copy-Item .env.example .env
-# Replace both required placeholders with locally generated random secrets.
+# Generate independent values and replace the two placeholders in .env.
+$bytes = [byte[]]::new(32)
+[Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+[Convert]::ToHexString($bytes)
 docker compose up --build -d
 docker compose ps
 ```
@@ -196,18 +217,21 @@ SameSite cookies with CSRF protection; production configuration requires
 `Secure`. Rate limiting is process-local and needs a shared
 store before horizontal scaling.
 
-The repository is prepared for publication, but no push, remote resource, or
-public deployment was performed. See [security](docs/SECURITY.md) and the
-[execution state](docs/EXECUTION_STATE.md).
-
-Review the [publication checklist](docs/PUBLICATION_CHECKLIST.md) before any
-authorized public release; the owner must still select a license.
+This repository publishes source code, not an internet-hosted service. See
+[security](docs/SECURITY.md), the [execution state](docs/EXECUTION_STATE.md), and
+the [publication checklist](docs/PUBLICATION_CHECKLIST.md) for verified evidence
+and deployment gates.
 
 For portfolio preparation, use the [interview guide](docs/INTERVIEW_GUIDE.md),
 the [.NET-to-Python study guide](docs/STUDY_GUIDE.md), and the
 [final technical audit](docs/TECHNICAL_AUDIT.md).
 
 ## Repository map
+
+Original project code and synthetic fixtures are available under the
+[MIT License](LICENSE). Third-party packages retain their own licenses, and the
+official IBGE municipality snapshot is attributed rather than relicensed. See
+[third-party notices](THIRD_PARTY_NOTICES.md) for details.
 
 ```text
 MunicipalData/

@@ -1,5 +1,19 @@
 # Testing strategy and verification record
 
+## Phase 11 publication checkpoint — 2026-12-04
+
+The complete local gate was repeated against a fresh PostgreSQL 18 database named
+`municipaldata_phase11_test`, exposed only on loopback port 55434. The backend
+reported 92/92 tests and 90% coverage; every critical-module threshold, Ruff
+check/format, Alembic drift check, wheel/sdist build, and `pip-audit` passed.
+
+The frontend reported 4/4 Vitest tests, successful Prettier, ESLint and
+TypeScript/Vite build checks, and zero high-severity npm findings. Eight Chromium
+journeys passed against the rebuilt isolated stack on loopback port 18081. The
+suite generated six visually inspected portfolio images. All isolated services
+were healthy before being stopped with their volume retained; the principal
+stack's `/ready` endpoint still returned database `available` afterward.
+
 ## Test layers
 
 | Layer | Purpose | Tooling |
