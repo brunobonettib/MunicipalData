@@ -149,10 +149,10 @@ The rules are demonstration assumptions, not claims about official regulation.
 - Logout/password rotation/deactivation increments the version, revoking old JWTs.
 - VIEWER reads, ANALYST manages domain/import data, ADMIN manages users/audit.
 - Frontend hiding is UX only; FastAPI dependencies enforce the boundary.
-- Middleware records successful mutations with request ID and safe metadata.
+- Semantic audit events share the domain transaction and carry real resource IDs.
 
-Known trade-offs: `localStorage` should become secure cookies/BFF for public
-deployment; rate limiting needs shared storage for multiple replicas.
+The SPA now uses HttpOnly cookies plus CSRF protection; rate limiting still needs
+shared storage for multiple replicas.
 
 ## Testing strategy
 

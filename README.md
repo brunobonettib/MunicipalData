@@ -63,12 +63,16 @@ erDiagram
 Requirements: Docker Desktop with Compose v2.
 
 ```powershell
+Copy-Item .env.example .env
+# Replace both required placeholders with locally generated random secrets.
 docker compose up --build -d
 docker compose ps
 ```
 
 The entrypoint applies migrations, imports the bundled official IBGE catalogue,
-and creates the idempotent synthetic financial seed. Create a local administrator
+and leaves demonstration seeding disabled. To initialize the synthetic dataset
+once, set `MUNICIPALDATA_RUN_DEMO_SEED=true` before the first startup; a durable
+marker prevents later rewrites. Create a local administrator
 with a password entered through the secure prompt:
 
 ```powershell
@@ -81,18 +85,17 @@ docker compose exec backend municipaldata-create-user `
 Open:
 
 - Web application: <http://127.0.0.1:8080>
-- OpenAPI documentation: <http://127.0.0.1:8000/docs>
-- API readiness: <http://127.0.0.1:8000/ready>
-- PostgreSQL host port: `55432`
+- Proxied API readiness: <http://127.0.0.1:8080/ready>
 
 Use `docker compose stop` to stop services. Do not use `down -v` when the database
-volume must be retained. Local defaults are development-only; provide strong JWT
-and database secrets outside the repository for production-like environments.
+volume must be retained. By default, API and PostgreSQL are private to Compose and
+only the web port is bound to loopback. For local API/DB tooling, add the explicit
+`docker-compose.debug.yml` override; it binds ports 8000/55432 to loopback only.
 
 ## Local development
 
 ```powershell
-docker compose up -d db
+docker compose -f docker-compose.yml -f docker-compose.debug.yml up -d db backend
 Set-Location backend
 uv sync --dev
 uv run alembic upgrade head
@@ -123,16 +126,17 @@ $credentials = @{
 } | ConvertTo-Json
 
 $session = Invoke-RestMethod -Method Post `
-  -Uri "http://127.0.0.1:8000/api/v1/auth/login" `
+  -Uri "http://127.0.0.1:8080/api/v1/auth/login" `
   -ContentType "application/json" -Body $credentials
 
 $headers = @{ Authorization = "Bearer $($session.access_token)" }
 Invoke-RestMethod `
-  -Uri "http://127.0.0.1:8000/api/v1/municipalities?search=Florianopolis&limit=10" `
+  -Uri "http://127.0.0.1:8080/api/v1/municipalities?search=Florianopolis&limit=10" `
   -Headers $headers
 ```
 
-The complete interactive contract is available in Swagger UI at `/docs`.
+With the debug override, the interactive contract is available at
+<http://127.0.0.1:8000/docs>.
 
 ## Data import
 
@@ -159,38 +163,45 @@ From `backend/`:
 ```powershell
 uv run ruff check .
 uv run ruff format --check .
-uv run pytest
+uv run coverage run -m pytest
+uv run coverage report
 uv build
 ```
 
 From `frontend/`:
 
 ```powershell
+npm run format:check
 npm run lint
 npm test
 npm run build
 npm audit --audit-level=high
 $env:E2E_ANALYST_PASSWORD = "<local synthetic password>"
 $env:E2E_VIEWER_PASSWORD = "<local synthetic password>"
+$env:E2E_ADMIN_PASSWORD = "<local synthetic password>"
 npm run test:e2e
 ```
 
-The final checkpoint passed 60 backend tests, 4 frontend tests, and 7 Chromium
-full-stack journeys. Docker builds, health, proxied login, CSP, package builds,
+The final checkpoint passed 92 backend tests with 90% coverage, 4 frontend tests,
+and 8 Chromium full-stack journeys. Docker builds, health, proxied login, CSP,
+axe checks, package builds,
 format/lint checks, and dependency audits were also verified. See
 [testing](docs/TESTING.md) for exact evidence.
 
 ## Security and scope limits
 
 No `.env`, credentials, tokens, private spreadsheets, local databases, or real
-financial records belong in the repository. Browser tokens currently use
-`localStorage`; secure same-site cookies or a BFF are preferred for an
-internet-facing deployment. Rate limiting is process-local and needs a shared
+financial records belong in the repository. Browser sessions use HttpOnly,
+SameSite cookies with CSRF protection; production configuration requires
+`Secure`. Rate limiting is process-local and needs a shared
 store before horizontal scaling.
 
 The repository is prepared for publication, but no push, remote resource, or
 public deployment was performed. See [security](docs/SECURITY.md) and the
 [execution state](docs/EXECUTION_STATE.md).
+
+Review the [publication checklist](docs/PUBLICATION_CHECKLIST.md) before any
+authorized public release; the owner must still select a license.
 
 For portfolio preparation, use the [interview guide](docs/INTERVIEW_GUIDE.md),
 the [.NET-to-Python study guide](docs/STUDY_GUIDE.md), and the

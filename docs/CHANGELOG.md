@@ -2,6 +2,42 @@
 
 All notable project changes are recorded here. Dates use ISO 8601.
 
+## 2026-12-03
+
+### Security and correctness
+
+- Serialized all financial capacity mutations with PostgreSQL row locks and
+  centralized aggregate invariants.
+- Made import upload/promotion concurrency-safe with advisory locks and
+  conflict-safe inserts.
+- Added exact amendment field constraints, bounded money/text normalization,
+  malformed workbook/resource limits, and idempotent reference upserts.
+- Replaced browser `localStorage` bearer persistence with HttpOnly cookie sessions,
+  CSRF protection, and database-backed revocation.
+- Moved semantic audit events into the domain transaction and protected the final
+  active ADMIN under concurrency.
+- Bounded login-rate state and restricted forwarded-IP trust to proxy networks.
+
+### Delivery and frontend
+
+- Made the demonstration seed explicit and insert-once through a durable marker.
+- Restricted default Compose exposure to the loopback frontend; added an explicit
+  debug override and required external secrets.
+- Pinned container images and CI actions; added Dependabot and coverage gates.
+- Added exact browser money formatting, supported edit flows, accessible mobile
+  navigation, keyboard-scrollable tables, and corrected color contrast.
+- Aligned Nginx/application upload limits and JSON 413 responses.
+
+### Verified
+
+- 92 backend tests passed on a fresh PostgreSQL database with 90% coverage and all
+  critical-module thresholds passing.
+- Prettier, ESLint, 4 Vitest tests, TypeScript/Vite build, 8 Chromium journeys,
+  and axe WCAG A/AA serious-violation checks passed.
+- Alembic drift, Python package build, pinned container build, health/bindings,
+  proxy upload boundaries, and seed/reference idempotency passed.
+- `pip-audit` and `npm audit --audit-level=high` found no known vulnerabilities.
+
 ## 2026-11-30
 
 ### Added

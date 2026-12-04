@@ -18,9 +18,10 @@ flowchart TB
     IBGE[Public IBGE API] -. explicit refresh .-> CLI
 ```
 
-Docker Compose creates one private network. Only the frontend, API, and a
-conflict-safe PostgreSQL host port are exposed locally. Backend and frontend run
-as non-root users and have independent health checks. Nginx serves immutable
+Docker Compose creates one private network. The default topology publishes only
+the frontend on `127.0.0.1`; API and PostgreSQL remain internal. An explicit
+loopback-only debug override exposes them for local development. Backend and
+frontend run as non-root users and have independent health checks. Nginx serves immutable
 assets, applies security headers, supports SPA fallback, and proxies API health
 and domain paths.
 
@@ -55,7 +56,9 @@ flowchart LR
 ```
 
 Each request receives a SQLAlchemy session. Successful requests commit and
-exceptions roll back, making the request the transaction boundary. Expected
+exceptions roll back, making the request the transaction boundary. Semantic
+audit events are written in that same session, so an audit failure rolls back the
+domain mutation. Expected
 application, validation, and framework errors share a safe `code`/`message`
 envelope without echoing submitted secrets or raw row values.
 
@@ -105,6 +108,10 @@ Only non-cancelled transfers consume allocation capacity, and their total cannot
 exceed the effective agreement value. Ordinary APIs change lifecycle status
 instead of hard-deleting financial history.
 
+Every capacity-affecting mutation locks the agreement row before calculating
+PostgreSQL aggregates. This serializes competing transfer/agreement/amendment
+changes and prevents check-then-write over-allocation.
+
 These are explicit demonstration assumptions, not official regulatory rules.
 
 ## Identity and authorization
@@ -115,6 +122,10 @@ and token version. Every protected request reloads the active user and role from
 PostgreSQL; logout, password rotation, or deactivation increments the version and
 invalidates older tokens.
 
+The browser receives the JWT only in an `HttpOnly`, `SameSite=Lax` cookie and
+submits a double-submit CSRF token on mutations. `Secure` is required in
+production configuration. Explicit bearer login remains available for API tools.
+
 FastAPI dependencies are the authorization boundary. VIEWER is read-only,
 ANALYST manages imports and financial data, and ADMIN additionally manages users
 and views audit history. The frontend hides unavailable actions only as a usability
@@ -123,7 +134,7 @@ adds request IDs and structured metadata without bodies or tokens.
 
 ## Frontend architecture
 
-The React SPA uses a small authentication context for identity/token lifecycle and
+The React SPA uses a small authentication context for cookie-session identity and
 TanStack Query for server state. Route modules load lazily. Shared components
 provide dialogs, pagination, status, feedback, and loading/empty/error states.
 Recharts consumes dashboard API data. There are no operational frontend fixtures.
@@ -141,18 +152,21 @@ depend on the external service.
 
 ## Deployment topology and CI
 
-Compose startup orders database health, migration/reference/seed work, API health,
+Compose startup orders database health, migration/reference work, optional
+insert-once demonstration seed, API health,
 then frontend health. Configuration comes from environment variables; production
 mode rejects short or repository-style development JWT secrets.
 
 GitHub Actions has independent backend and frontend gates followed by an isolated
 end-to-end job. Each PostgreSQL job starts empty. CI applies migrations, imports
 the bundled catalogue, seeds synthetic data, creates masked ephemeral users,
-starts the API/Vite processes, and runs Chromium journeys.
+starts the API/Vite processes, and runs Chromium journeys. Backend CI enforces an
+88% global coverage floor, critical-module thresholds, and Alembic metadata drift.
 
 ## Deliberate limitations
 
 The modular monolith avoids premature distributed-system costs. Process-local
 rate limiting is sufficient only for a single API instance. Browser token storage
-and the absence of hosted observability/TLS/backups are documented deployment
-gaps rather than hidden production claims.
+is now protected by HttpOnly cookies; the absence of hosted
+observability/TLS/backups and shared throttling remains a documented deployment
+gap rather than a hidden production claim.

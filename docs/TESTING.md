@@ -4,82 +4,101 @@
 
 | Layer | Purpose | Tooling |
 | --- | --- | --- |
-| Unit | Normalization, rules, and presentation helpers | Pytest, Vitest |
-| API | Contracts, errors, authorization, filters, pagination | FastAPI TestClient |
-| Integration | PostgreSQL constraints, transactions, ETL, security | Pytest + PostgreSQL 18 |
-| End to end | Principal journeys through the real UI and API | Playwright + Chromium |
-| Delivery | Builds, health, proxy, headers, dependencies | Docker Compose, npm, uv |
+| Unit | Normalization, schemas, security primitives, exact money | Pytest, Vitest |
+| API | Contracts, CSRF/cookies, authorization, audit rollback | FastAPI TestClient |
+| Integration | Constraints, transactions, seed and concurrency | Pytest + PostgreSQL 18 |
+| End to end | Principal journeys, mobile keyboard and accessibility | Playwright + Chromium + axe |
+| Delivery | Builds, proxy limits, bindings, migrations, dependencies | Docker Compose, npm, uv |
 
 SQLite is not accepted as evidence for PostgreSQL behavior. Integration tests
-clean only their synthetic keys and safely coexist with populated developer data.
+require both a database name ending in `_test` and
+`MUNICIPALDATA_ALLOW_TEST_DATABASE=true`; the fixture refuses to clean anything
+before both checks pass. It snapshots exact primary keys and removes only rows
+introduced by the current test.
 
-## Final local checkpoint — 2026-11-30
+## Final local checkpoint — 2026-12-03
 
-Backend (Python 3.13.18):
+Backend, on a newly created `municipaldata_phase10_final_20261203_test` database:
 
 - `uv run ruff check .` — passed.
-- `uv run ruff format --check .` — passed after formatting 3 files.
-- `uv run pytest` — 60 passed in 2.08 seconds.
+- `uv run ruff format --check .` — 87 files formatted.
+- `uv run coverage run -m pytest` — **92 passed, 0 skipped** in 4.26 s.
+- `uv run coverage report` — **90%**, above the 88% required floor.
+- `uv run python tests/check_critical_coverage.py` — all critical thresholds passed.
+- `uv run alembic check` — no new upgrade operations.
 - `uv build` — wheel and source distribution built.
-- `uvx pip-audit` — no known vulnerabilities found.
+- `uvx pip-audit` — no known vulnerabilities.
 
 Frontend:
 
-- `npm run lint` — passed.
-- `npm test` — 2 files, 4 tests passed.
+- `npm run format:check` and `npm run lint` — passed.
+- `npm test -- --run` — 2 files, **4 tests passed**.
 - `npm run build` — TypeScript and Vite production build passed.
-- `npm audit --audit-level=high` — zero known vulnerabilities.
+- `npm audit --audit-level=high` — zero vulnerabilities.
 
-Full stack:
+Full stack and containers:
 
-- `npm run test:e2e` — 7 Chromium tests passed against Compose.
-- `docker compose config --quiet` — passed.
-- `docker compose build` — both application images built.
-- `docker compose up -d` — all three services became healthy.
-- Nginx returned 200 for `/`, proxied `/ready`, authenticated a synthetic VIEWER,
-  and supplied the expected CSP.
+- `npx playwright test --reporter=line` — **8 Chromium tests passed**.
+- Pinned backend/frontend images built; all services healthy.
+- Default live ports: web `127.0.0.1:8080`; DB/API not published.
+- Proxy upload checks: 2 KiB→201, 5.5 MB→application 413, 7 MB→Nginx 413.
+- Seed rerun: marker unchanged, 20 agreements and 40 transfers unchanged.
+- Principal DB migrations: zero incompatible amendment rows; functional table
+  counts/fingerprints unchanged before/after.
+
+## Concurrency evidence
+
+Real concurrent PostgreSQL sessions cover:
+
+- two competing 75,000 transfers against 100,000 remaining capacity: one commits,
+  one receives a controlled conflict;
+- concurrent upload of the same content and concurrent promotion;
+- two attempts to deactivate/demote administrators, preserving one active ADMIN.
+
+These tests exercise database locks and uniqueness behavior, not an in-memory or
+SQLite substitute.
 
 ## End-to-end journeys
 
-The Playwright suite uses unique synthetic identifiers and environment-only
-passwords. It verifies login/dashboard, municipality search/detail, reports,
-agreement and transfer creation, valid and inconsistent imports, SHA-256 replay,
-VIEWER restrictions in UI/API, ADMIN user creation and audit visibility, logout
-with old-token `401`, and mobile navigation.
+Playwright uses environment-only passwords and unique synthetic run identifiers.
+The serial suite verifies:
 
-Screenshots are generated only with `CAPTURE_SCREENSHOTS=1`. Trace, screenshot,
-and video artifacts are retained locally on failure.
+1. cookie login, dashboard, municipality detail and report download;
+2. agreement and transfer workflows;
+3. valid/inconsistent import, promotion and SHA-256 replay;
+4. VIEWER UI and API authorization;
+5. ADMIN user management, semantic audit, logout and old-token revocation;
+6. mobile drawer Escape/focus return;
+7. no automatically detected serious WCAG A/AA violation on the dashboard;
+8. optional validated screenshot capture.
 
-## Commands
+## Local commands
 
-From `backend/`:
+Use an explicitly created `_test` database and the loopback debug override when
+host access to PostgreSQL/API is needed:
 
 ```powershell
-uv sync --dev
-uv run ruff check .
-uv run ruff format --check .
-uv run pytest
-uv run pytest -m integration
-uv build
+docker compose -f docker-compose.yml -f docker-compose.debug.yml up -d
+Set-Location backend
+$env:MUNICIPALDATA_DATABASE_URL = "postgresql+psycopg://municipaldata:<password>@127.0.0.1:55432/municipaldata_test"
+$env:MUNICIPALDATA_ALLOW_TEST_DATABASE = "true"
+uv run alembic upgrade head
+uv run municipaldata-import-ibge --source bundled
+uv run coverage run -m pytest
+uv run coverage report
 ```
 
-From `frontend/`:
-
 ```powershell
+Set-Location frontend
 npm ci
+npm run format:check
 npm run lint
-npm test
+npm test -- --run
 npm run build
 npm audit --audit-level=high
-npx playwright install chromium
-$env:E2E_ANALYST_PASSWORD = "<synthetic local password>"
-$env:E2E_VIEWER_PASSWORD = "<synthetic local password>"
-npm run test:e2e
 ```
 
-GitHub Actions recreates these pipelines from an empty PostgreSQL service and
-generates/masks its synthetic E2E password at runtime. CI definitions are present
-but were not remotely executed because push/publication was not authorized.
-
-Container vulnerability scanning, load testing, and a browser matrix are sensible
-future additions once a deployment target exists.
+Hosted GitHub Actions were not run because push was prohibited. The workflow is
+digest/SHA pinned and its commands were reproduced locally. A browser matrix,
+SBOM/container scan, load test, and deployed penetration test remain future
+deployment checks, not claims of this local validation.

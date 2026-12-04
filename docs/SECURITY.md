@@ -15,7 +15,8 @@ local databases, and `.env` files must never be committed.
 - Expiring JWTs with unique IDs and a database-backed token version.
 - Immediate account-wide revocation on logout, password rotation, or deactivation.
 - Backend-enforced ADMIN, ANALYST, and VIEWER roles on every protected endpoint.
-- Process-local login attempt limiting for the single-instance demonstration.
+- Bounded, thread-safe process-local login limiting by client IP and identity.
+- Forwarded client addresses are honored only from configured trusted proxy networks.
 
 ### API and browser boundary
 
@@ -26,10 +27,14 @@ local databases, and `.env` files must never be committed.
 - Request IDs and structured logs without request bodies, tokens, or passwords.
 - Nginx CSP, anti-framing, MIME sniffing protection, and referrer policy.
 - Production mode rejects short and known development-style JWT secrets.
+- Browser JWTs use `HttpOnly`, `SameSite=Lax` cookies; state changes require a
+  matching CSRF cookie/header, and production requires the `Secure` flag.
+- API clients may still use an explicit bearer-token contract.
 
 ### Files and data processing
 
 - Upload byte/row limits and extension/content/layout checks.
+- ZIP entry, expanded-size, compression-ratio, worksheet-dimension, and row bounds.
 - CSV/XLSX parsing without macro or formula execution.
 - Formula-like cell rejection and issue-report spreadsheet-injection protection.
 - SHA-256 content identity and transactional normalized staging.
@@ -39,7 +44,8 @@ local databases, and `.env` files must never be committed.
 ### Delivery and repository
 
 - Non-root backend and frontend runtime users.
-- Locked Python and npm dependency graphs and reproducible image builds.
+- Locked dependency graphs, digest-pinned images, SHA-pinned CI actions, and
+  automated update review through Dependabot.
 - Health/readiness probes and dependency-ordered startup.
 - Git ignore rules for secrets, environments, databases, logs, test artifacts, and
   generated build outputs.
@@ -48,16 +54,14 @@ local databases, and `.env` files must never be committed.
 
 ## Verification
 
-Automated coverage includes weak passwords, hash behavior, login failure, token
-revocation, role boundaries, CORS, throttling, audit visibility, VIEWER API `403`,
-unsafe production secrets, file attacks, import limits, and transaction rollback.
+Automated coverage includes weak passwords, hash behavior, login failure, cookie
+CSRF, token revocation, trusted proxy resolution, final-admin concurrency, role
+boundaries, CORS, throttling, semantic audit rollback, VIEWER API `403`, unsafe
+production secrets, file attacks, import limits, and transaction rollback.
 The final `pip-audit` and npm high-severity audit found no known vulnerabilities.
 
 ## Threat and limitation notes
 
-- The browser currently stores the access token in `localStorage`. CSP reduces
-  injection exposure, but secure `HttpOnly`, `SameSite` cookies or a BFF are the
-  preferred public-deployment design.
 - Login throttling is in process memory. Multiple replicas require a shared,
   atomic store such as Redis and deployment-level abuse controls.
 - HS256 is appropriate for this single trusted API boundary. Multi-service token
@@ -72,7 +76,7 @@ The final `pip-audit` and npm high-severity audit found no known vulnerabilities
 Before an authorized internet deployment:
 
 1. Supply strong secrets through a managed secret store and rotate local defaults.
-2. Terminate TLS, set secure-cookie authentication, and narrow CORS to the real host.
+2. Terminate TLS, set `MUNICIPALDATA_BROWSER_COOKIE_SECURE=true`, and narrow CORS.
 3. Add shared throttling, WAF/edge limits, centralized logs, metrics, and alerts.
 4. Run container/SBOM vulnerability scans and independent security testing.
 5. Define encrypted backups, restoration drills, retention, incident response, and

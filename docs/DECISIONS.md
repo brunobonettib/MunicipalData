@@ -48,8 +48,9 @@ government transactions.
 
 PostgreSQL is used in development, integration tests, and deployment. SQLite is
 not used as a behavioral substitute because constraints, `unaccent`, transaction
-semantics, and types are PostgreSQL-specific. The local host port defaults to
-`55432` to avoid collisions with an existing PostgreSQL installation.
+semantics, and types are PostgreSQL-specific. PostgreSQL is internal in the
+default Compose topology; the explicit debug override binds it to loopback port
+`55432` to avoid collisions with an existing installation.
 
 ## D-007 — Official municipality upsert
 
@@ -169,6 +170,31 @@ opt-in so CI does not create repository diffs.
 
 **Status:** Accepted
 
-PostgreSQL integration tests use scoped business keys, collision-resistant fixture
-content, and before/after or filtered counts. They must not require or erase a
-globally empty development database.
+PostgreSQL integration tests refuse to run unless the database name ends in
+`_test` and an explicit allow flag is set. Exact baseline primary keys constrain
+cleanup. Unique content and a fresh database remain the final validation path.
+
+## D-021 — Separate browser-cookie and API-bearer contracts
+
+**Status:** Accepted
+
+The browser authenticates with a same-origin HttpOnly JWT cookie and double-submit
+CSRF token; JavaScript never receives the JWT. Production requires `Secure`.
+Automation and API clients retain explicit bearer login. Both contracts use the
+same database token-version revocation rule.
+
+## D-022 — Serialize financial invariants by agreement
+
+**Status:** Accepted
+
+Every mutation that can change effective value or allocated transfers locks the
+agreement row before evaluating PostgreSQL aggregates. This simple lock order is
+preferred over retrying an unsafe check-then-write workflow.
+
+## D-023 — Initialization must be explicit and content-idempotent
+
+**Status:** Accepted
+
+Reference import updates a row only when official content is distinct. Synthetic
+seed is disabled by default and records a durable insert-once marker; later edits
+or deletions are never recreated by startup.

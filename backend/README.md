@@ -7,7 +7,7 @@ Python 3.13 FastAPI modular monolith backed exclusively by PostgreSQL.
 Requirements: `uv` 0.13+ and PostgreSQL 18 (the root Compose file provides it).
 
 ```powershell
-docker compose up -d db
+docker compose -f docker-compose.yml -f docker-compose.debug.yml up -d db
 Set-Location backend
 uv sync --dev
 uv run alembic upgrade head
@@ -43,8 +43,10 @@ uv run municipaldata-create-user `
 ```
 
 Use `--rotate-password` to replace an existing password and revoke older tokens.
-Login is `POST /api/v1/auth/login`; send the returned bearer token to protected
-endpoints. ADMIN manages `/api/v1/users` and `/api/v1/audit-events`.
+API login is `POST /api/v1/auth/login`; send the returned bearer token to
+protected endpoints. The SPA uses `/api/v1/auth/browser/login`, which sets an
+HttpOnly session cookie and a CSRF cookie/header contract. ADMIN manages
+`/api/v1/users` and `/api/v1/audit-events`.
 
 ## Main APIs
 
@@ -80,10 +82,12 @@ its diff before committing a new official reference version.
 ```powershell
 uv run ruff check .
 uv run ruff format --check .
-uv run pytest
+uv run coverage run -m pytest
+uv run coverage report
 uv run pytest -m integration
 uv build
 ```
 
-Integration tests require reachable PostgreSQL and clean only their own synthetic
-keys. The final checkpoint passed 60 tests.
+Integration tests require an explicitly allowed database whose name ends in
+`_test`; they snapshot exact primary keys and clean only records created by the
+test. The final checkpoint passed 92 tests without skips at 90% coverage.

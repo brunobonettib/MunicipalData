@@ -21,6 +21,7 @@ lists, mutations, permissions, imports, and reports all use the backend API.
 ## Quality
 
 ```powershell
+npm run format:check
 npm run lint
 npm test
 npm run build
@@ -47,7 +48,8 @@ npm run test:e2e
 Set `CAPTURE_SCREENSHOTS=1` to refresh the two portfolio captures in
 `../docs/screenshots/`. The suite uses unique synthetic identifiers and covers
 login, municipality lookup, reports, financial creation, imports, idempotency,
-RBAC, ADMIN user/audit operations, logout revocation, and mobile navigation.
+RBAC, ADMIN user/audit operations, logout revocation, mobile focus behavior, and
+automated axe WCAG A/AA checks. The final local run passed 8 Chromium journeys.
 
 ## Production image
 

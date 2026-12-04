@@ -19,3 +19,6 @@ are regenerated from the same source data with:
 Set-Location backend
 uv run municipaldata-generate-samples
 ```
+
+Their publication hashes and the public IBGE snapshot provenance are recorded in
+`docs/PUBLICATION_CHECKLIST.md`.

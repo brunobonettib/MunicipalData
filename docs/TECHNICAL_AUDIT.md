@@ -1,88 +1,63 @@
-# Final technical audit
+# Post-remediation technical audit
 
-Date: 2026-11-30
+Date: 2026-12-03
 
-Scope: backend, PostgreSQL model, ETL, security, frontend, containers, CI, tests,
-and repository hygiene. The review used source inspection, real PostgreSQL tests,
-Chromium journeys, HTTP checks, dependency audits, and container health evidence.
+Scope: source, Git history, PostgreSQL schema/data, ETL, security, frontend,
+containers, CI, tests, documentation, and publication hygiene. This supersedes
+the optimistic 2026-11-30 audit; historical claims remain in Git history.
 
-## Summary
+## Disposition
 
-| Severity | Open | Corrected in review |
-| --- | ---: | ---: |
-| Critical | 0 | 0 |
-| High | 0 | 0 |
-| Medium | 2 documented | 3 |
-| Low | 2 documented | 2 |
+| Severity | Independent findings | Corrected | Accepted open |
+| --- | ---: | ---: | ---: |
+| Critical | 0 | 0 | 0 |
+| High | 4 | 4 | 0 |
+| Medium | 15 | 15 | 0 |
+| Low | 4 | 4 | 0 |
 
-No critical or high issue remains within the approved local portfolio scope.
+The detailed, evidence-linked before/after table is maintained in
+`REMEDIATION_TRACKER.md`.
 
-## Corrected findings
+## Quality conclusion by area
 
-### Medium — per-row queries during import promotion
+- **Architecture:** the modular monolith has useful HTTP/schema/service/
+  persistence/ETL boundaries without a distributed-system tax. Semantic auditing
+  now shares the mutation transaction.
+- **Financial integrity:** Python uses `Decimal`, PostgreSQL uses `NUMERIC(16,2)`,
+  and allocation invariants are serialized by agreement-row locks. Real races
+  reject one writer rather than over-allocate.
+- **Relational model:** business keys, foreign keys, indexes and exact amendment
+  checks are migration-backed. Alembic metadata has no drift.
+- **ETL:** uploads are bounded before parsing, malformed CSV/XLSX inputs become
+  safe diagnostics, formulas remain inert, raw bytes are not retained, and
+  upload/promotion replay is concurrency-safe.
+- **Security:** Argon2id, active-user reload, versioned JWT revocation, backend
+  RBAC, HttpOnly cookie/CSRF browser flow, bounded throttling, trusted-proxy IPs,
+  transactional audit, and non-root containers are all exercised.
+- **Frontend:** exact cents survive presentation/aggregation; supported edits are
+  reachable; mobile drawer focus and table keyboard access are tested. Axe found
+  and drove correction of real contrast/scroll-region defects.
+- **Delivery:** default DB/API exposure was removed, secrets are required outside
+  Git, supply-chain references are pinned, seed is opt-in, and reference import is
+  content-idempotent.
+- **Tests:** the final clean run is 92/92 backend, 4/4 frontend unit, and 8/8 E2E;
+  global coverage is 90% with explicit critical-module gates. Passing counts are
+  supported by adversarial transaction, malformed-file, CSRF, RBAC and race tests.
 
-The promotion path previously queried municipality, agency, and agreement for
-each accepted row. Near the 10,000-row limit this produced avoidable N+1 behavior.
-It now loads municipalities, agencies, and existing agreement keys in batches,
-creates missing synthetic agencies together, and retains one transactional flush.
+## Confirmed limitations, not defects hidden as readiness
 
-### Medium — integration tests assumed an empty database
+- Process-local throttling is valid only for the single API replica.
+- No local test proves a deployed TLS/WAF/backup/restore/observability program.
+- Automated accessibility has not established full manual WCAG conformance.
+- Hosted CI has not run because no push was authorized.
+- A repository license still requires the owner's explicit choice.
 
-Content hashes could collide with legitimate sample imports in a populated
-developer database. Tests now use test-specific content and scoped/before-after
-counts, preserving unrelated data.
+## Publication opinion
 
-### Medium — incomplete browser-level security journey
-
-Playwright already covered analyst and viewer flows but did not prove user
-administration, audit visibility, logout, and server-side token revocation as one
-real journey. An ADMIN scenario now creates a synthetic user, reads its HTTP audit
-event, logs out, and verifies the previous bearer token returns `401`.
-
-### Low — mixed test-runner discovery
-
-Vitest initially discovered the Playwright file. Its include pattern is now
-restricted to `src/**/*.test.ts(x)`.
-
-### Low — production secret validation was too narrow
-
-Production settings rejected only one repository default. Validation now rejects
-short, `local-*`, `development-*`, and change-before-production secrets.
-
-## Open medium limitations
-
-### Browser token storage
-
-Access tokens are stored in `localStorage`. The strict CSP and absence of unsafe
-third-party scripts reduce risk, but an internet-facing deployment should move to
-`HttpOnly`, `Secure`, `SameSite` cookies or a backend-for-frontend. This requires a
-deliberate authentication-contract change and CSRF design, so it is documented
-rather than introduced into the local portfolio scope.
-
-### Single-process rate limiter
-
-Login throttling is process-local. It is correct for the one-instance Compose
-demonstration but not for horizontal replicas. A shared atomic store and edge
-controls are required before scaling.
-
-## Open low limitations
-
-- CI configuration is syntax-validated and locally reproduced, but the hosted
-  GitHub Actions run cannot occur without an authorized push.
-- The chart library produces a relatively large lazy chunk. Route splitting keeps
-  it out of unrelated routes; further reduction is optional portfolio tuning.
-
-## Area conclusions
-
-- **Backend:** clear HTTP/schema/service/persistence boundaries, typed application
-  code, consistent errors, bounded pagination, explicit request transactions.
-- **Database:** UUID keys, business uniqueness, checks, indexes, FKs, Alembic
-  lifecycle, exact `NUMERIC(16,2)`, rollback and idempotency coverage.
-- **ETL:** bounded safe parsing, inert formulas, direct `Decimal` conversion,
-  deterministic deduplication, safe diagnostics, content identity, no raw retention.
-- **Security:** Argon2id, expiring/versioned JWTs, backend RBAC, audit/request IDs,
-  restricted CORS, upload controls, CSP, non-root images, clean dependency audits.
-- **Frontend:** real API state, accessible dialogs/labels, protected routes,
-  responsive layouts, error/loading/empty states, Brazilian money/date formatting.
-- **Infrastructure:** reproducible locked builds, health ordering, persistent volume,
-  offline reference data, isolated CI database, masked synthetic E2E identities.
+MunicipalData is a strong senior-level portfolio project for local review: it
+demonstrates data engineering, transactional PostgreSQL reasoning, explicit money
+semantics, browser/API security, accessible full-stack workflows, reproducible
+delivery, and honest evidence. It is technically ready for a public repository
+after the owner selects a license and performs the final secret/privacy checklist.
+It is not represented as an internet-production government system; deployment
+controls remain a separate engineering phase.

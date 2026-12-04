@@ -46,7 +46,7 @@ Status legend: `[x]` complete, `[ ]` pending.
 - [x] Bundle the validated official IBGE snapshot for offline startup.
 - [x] Containerize the non-root API and frontend with integrated health checks.
 - [x] Add GitHub Actions for backend, frontend, PostgreSQL, audit, and Chromium E2E.
-- [x] Add seven Playwright tests covering analyst, viewer, admin, audit, logout,
+- [x] Add Playwright tests covering analyst, viewer, admin, audit, logout,
   responsive, import, and financial full-stack flows.
 - [x] Generate and inspect desktop/mobile screenshots from the live stack.
 - [x] Complete architecture, data, security, usage, test, and delivery docs.
@@ -56,7 +56,16 @@ Status legend: `[x]` complete, `[ ]` pending.
 
 ## Future evolution (outside the approved phases)
 
-- [ ] Replace browser token storage with secure same-site cookies or a BFF.
 - [ ] Add a shared rate-limit store before horizontal scaling.
 - [ ] Add hosted observability, backups, TLS, and secret management when authorized.
 - [ ] Add richer versioned reference datasets when a concrete analysis requires them.
+
+## Phase 10 — Hardening, audit remediation, and publication preparation
+
+- [x] Isolate integration and E2E databases and prove preservation of demonstration data.
+- [x] Correct high-severity financial concurrency, exposure, and resource-limit findings.
+- [x] Correct or explicitly justify every medium and low independent-audit finding.
+- [x] Investigate controlled XLSX, network-binding, and accessibility hypotheses.
+- [x] Re-run backend, frontend, PostgreSQL, Playwright, security, migration, and container validation.
+- [x] Reconcile architecture, security, testing, educational, audit, and execution documentation.
+- [x] Complete an adversarial post-remediation review and publication-readiness decision.
