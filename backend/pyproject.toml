@@ -1,9 +1,10 @@
 [project]
 name = "municipaldata"
-version = "0.1.0"
+version = "1.0.0"
 description = "API for processing and querying public municipal financial data"
 readme = "README.md"
-authors = [{ name = "MunicipalData contributors" }]
+license = "MIT"
+authors = [{ name = "Bruno Bonetti" }]
 requires-python = ">=3.13"
 dependencies = [
     "alembic>=1.20.1",

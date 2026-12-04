@@ -1,0 +1,2 @@
+# Synthetic high-entropy JWT-secret fixture; it has never authenticated a service.
+b0669f03df1d1f6520b3c26ad8318adeab4eaa99:backend/tests/test_security_controls.py:generic-api-key:46
